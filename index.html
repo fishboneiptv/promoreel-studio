@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PromoReel Studio — Creative Product Video Maker</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#2563eb" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PromoReel" />
   <style id="app-styles">
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -207,17 +214,51 @@
     .pub-notice.err { border-color: #dc2626; background: rgba(220,38,38,0.10); }
     .guide-ol { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; gap: 4px; }
     .hist-item { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; padding: 5px 8px; border-radius: 7px; border: 1px solid #e5e7eb; }
+    .install-banner {
+      display: flex; flex-direction: column; gap: 8px;
+      padding: 12px 16px; border-radius: 14px;
+      border: 1px solid #2563eb;
+      background: linear-gradient(135deg, rgba(37,99,235,0.12), rgba(13,148,136,0.10));
+    }
+    .install-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .install-actions { display: flex; align-items: center; gap: 8px; }
+    .install-close {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid #d1d5db;
+      background: transparent; color: #6b7280; font-size: 16px; cursor: pointer; line-height: 1;
+    }
+    .install-tip { font-size: 12px; padding: 8px 10px; border-radius: 9px; background: rgba(255,255,255,0.75); border: 1px solid #e5e7eb; }
     @media (prefers-color-scheme: dark) {
       .status-pill { background: #101318; border-color: #2a2f3a; color: #9ca3af; }
       .status-pill.connected { color: #4ade80; border-color: #15803d; }
       .plat-toggle, .quick-btn, .pub-notice { background: #101318 !important; border-color: #2a2f3a !important; color: #f3f4f6 !important; }
       .plat-toggle.active { border-color: #3b82f6 !important; color: #60a5fa !important; }
-      .hist-item { border-color: #2a2f3a !important; }
+      .hist-item, .install-close { border-color: #2a2f3a !important; }
+      .install-tip { background: #101318 !important; border-color: #2a2f3a !important; color: #f3f4f6 !important; }
     }
   </style>
 </head>
 <body>
   <div class="wrap">
+    <!-- Install App Banner (shown when opened in browser, auto-hidden when already installed) -->
+    <div id="install-banner" class="install-banner">
+      <div class="install-row">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <img src="./icon-192.png" alt="PromoReel icon" width="36" height="36" style="border-radius:9px;flex-shrink:0;" onerror="this.style.display='none'" />
+          <div>
+            <strong id="lbl-install-title" style="font-size:14px;display:block;">Install PromoReel Studio as an App</strong>
+            <span id="lbl-install-sub" class="muted">Add to your PC Desktop or Phone Home Screen — opens full-screen & works offline!</span>
+          </div>
+        </div>
+        <div class="install-actions">
+          <button id="install-now-btn" type="button" onclick="triggerPwaInstall()" class="btn-primary btn-inline" style="padding:9px 15px;font-size:13px;">
+            <span>📲</span><span id="lbl-install-btn">Install App</span>
+          </button>
+          <button type="button" class="install-close" title="Dismiss" aria-label="Dismiss install banner" onclick="dismissInstallBanner()">×</button>
+        </div>
+      </div>
+      <div id="install-tip-box" class="install-tip hidden"></div>
+    </div>
+
     <!-- Header -->
     <header class="card header">
       <div class="brand">
@@ -230,11 +271,14 @@
         </div>
         <div>
           <h1>PromoReel Studio</h1>
-          <p id="header-subtitle" class="muted">Pick a video model → Add photo & price → Download & post</p>
+          <p id="header-subtitle" class="muted">Pick a video model → Add photo & price → Auto-Publish & post</p>
         </div>
       </div>
 
       <div class="controls-row">
+        <button id="header-install-btn" type="button" onclick="triggerPwaInstall()" class="pill-btn" style="border-color:#2563eb;color:#2563eb;">
+          <span>📲</span><span id="lbl-header-install">Install</span>
+        </button>
         <div class="seg-group">
           <button id="mode-single-btn" type="button" class="seg-btn active" onclick="setMode('single')">1 Product</button>
           <button id="mode-catalog-btn" type="button" class="seg-btn" onclick="setMode('catalog')">Multi-Products</button>
@@ -608,6 +652,9 @@
         testWebhook: 'Test Connection',
         guideTitle: '3-Minute Setup (Connect FB, IG & TikTok once):',
         pubHistory: 'Recent Publishes:',
+        installTitle: 'Install PromoReel Studio as an App',
+        installSub: 'Add to your PC Desktop or Phone Home Screen — opens full-screen & works offline!',
+        installBtn: 'Install App', headerInstall: 'Install',
         captionsTitle: 'Post Text (Ready to Paste)', copyCaption: 'Copy Post Text',
         copied: '✓ Copied! Paste it on TikTok, Instagram or Facebook',
         rendering: 'Recording creative video...', renderDone: 'Video downloaded!',
@@ -644,6 +691,9 @@
         testWebhook: 'Tester la Connexion',
         guideTitle: 'Configuration en 3 minutes (Connectez FB, IG & TikTok 1 seule fois) :',
         pubHistory: 'Publications Récentes :',
+        installTitle: 'Installer PromoReel Studio comme Application',
+        installSub: 'Ajoutez sur votre Bureau PC ou écran d’accueil mobile — fonctionne même hors ligne !',
+        installBtn: 'Installer l’App', headerInstall: 'Installer',
         captionsTitle: 'Texte d’Annonce (Prêt à Coller)', copyCaption: 'Copier le Texte',
         copied: '✓ Copié ! Collez sur TikTok, Instagram ou Facebook',
         rendering: 'Enregistrement de la vidéo...', renderDone: 'Vidéo téléchargée !',
@@ -2040,6 +2090,8 @@
         'lbl-native-share': t.nativeShare, 'lbl-webhook-setup': t.webhookSetup, 'lbl-webhook-url': t.webhookUrl,
         'lbl-webhook-format': t.webhookFormat, 'lbl-webhook-secret': t.webhookSecret, 'lbl-test-webhook': t.testWebhook,
         'lbl-guide-title': t.guideTitle, 'lbl-pub-history': t.pubHistory,
+        'lbl-install-title': t.installTitle, 'lbl-install-sub': t.installSub,
+        'lbl-install-btn': t.installBtn, 'lbl-header-install': t.headerInstall,
         'lbl-captions-title': t.captionsTitle, 'copy-caption-btn': t.copyCaption
       };
       Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.textContent = val; });
@@ -2139,6 +2191,92 @@
       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
         document.getElementById('native-share-btn').classList.remove('hidden');
       }
+    }
+
+    // =========================================================================
+    // PWA INSTALL PROMPT & SERVICE WORKER
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    function isStandaloneApp() {
+      return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    }
+
+    function hideInstallUI() {
+      const b = document.getElementById('install-banner');
+      const h = document.getElementById('header-install-btn');
+      if (b) b.classList.add('hidden');
+      if (h) h.classList.add('hidden');
+    }
+
+    function dismissInstallBanner() {
+      const b = document.getElementById('install-banner');
+      if (b) b.classList.add('hidden');
+      try { sessionStorage.setItem('promoreel_install_dismissed', '1'); } catch (_) {}
+    }
+
+    async function triggerPwaInstall() {
+      const banner = document.getElementById('install-banner');
+      const tip = document.getElementById('install-tip-box');
+      if (banner) banner.classList.remove('hidden');
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        if (choice && choice.outcome === 'accepted') {
+          hideInstallUI();
+        }
+        return;
+      }
+
+      // Friendly device-specific fallback if browser hasn't offered native prompt (iOS Safari, etc.)
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPhone|iPad|iPod/i.test(ua);
+      const fr = state.lang === 'fr';
+      if (isIOS) {
+        tip.innerHTML = fr
+          ? 'Sur iPhone / iPad (Safari) : appuyez sur le bouton <strong>Partager</strong> (carré avec flèche ⬆️) en bas, puis choisissez <strong>« Sur l’écran d’accueil »</strong>.'
+          : 'On iPhone / iPad (Safari): tap the <strong>Share</strong> button (square with arrow ⬆️) at the bottom, then tap <strong>"Add to Home Screen"</strong>.';
+      } else {
+        tip.innerHTML = fr
+          ? 'Dans <strong>Chrome ou Edge</strong> : cliquez sur l’icône <strong>Installer (⊕)</strong> à droite de la barre d’adresse, ou ouvrez le menu <strong>⋮ → Cast, enregistrer et partager → Installer la page en tant qu’application</strong>.'
+          : 'In <strong>Chrome or Edge</strong>: click the <strong>Install icon (⊕)</strong> at the right end of the address bar, or open menu <strong>⋮ → Cast, save, and share → Install page as app</strong>.';
+      }
+      tip.classList.remove('hidden');
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (!isStandaloneApp()) {
+        const b = document.getElementById('install-banner');
+        const h = document.getElementById('header-install-btn');
+        if (b) b.classList.remove('hidden');
+        if (h) h.classList.remove('hidden');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredInstallPrompt = null;
+      hideInstallUI();
+    });
+
+    if (isStandaloneApp()) {
+      hideInstallUI();
+    } else {
+      try {
+        if (sessionStorage.getItem('promoreel_install_dismissed') === '1') {
+          const b = document.getElementById('install-banner');
+          if (b) b.classList.add('hidden');
+        }
+      } catch (_) {}
+    }
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
 
     syncInputsFromState(); bindEvents(); renderTargetPlatforms(); renderPublishHistory(); setMode('single'); setLang('en'); setCaptionPlatform('tiktok'); renderSingleThumbs(); syncCanvasAspect(); requestAnimationFrame(loop);
