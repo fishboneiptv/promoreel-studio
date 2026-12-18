@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromoReel Studio — 3-Step Product Video Maker</title>
+  <style id="app-styles">
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: #f4f5f7;
+      color: #111827;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+    @media (prefers-color-scheme: dark) {
+      body { background: #0f1115; color: #f3f4f6; }
+      .card { background: #181b21 !important; border-color: #2a2f3a !important; }
+      .field, .seg-group, .dropzone, .pill-btn, .adv-box, .progress-box, .badge-mono {
+        background: #101318 !important; border-color: #2a2f3a !important; color: #f3f4f6 !important;
+      }
+      .muted { color: #9ca3af !important; }
+      .btn-sec { background: #222631 !important; border-color: #323846 !important; color: #f3f4f6 !important; }
+      .item-row { background: #101318 !important; border-color: #2a2f3a !important; }
+      .item-row input { background: #181b21 !important; border-color: #2a2f3a !important; color: #f3f4f6 !important; }
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+    .card { background: #ffffff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px; }
+    .header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: #2563eb; color: #fff;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    .muted { color: #6b7280; font-size: 12px; margin: 0; }
+
+    .controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .seg-group { display: inline-flex; background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 9px; padding: 2px; gap: 2px; }
+    .seg-btn {
+      border: none; background: transparent; color: #6b7280; font-size: 12px; font-weight: 600;
+      padding: 6px 10px; border-radius: 7px; cursor: pointer; transition: 0.15s;
+    }
+    .seg-btn.active { background: #2563eb; color: #ffffff; }
+
+    .grid-main { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+    @media (min-width: 960px) {
+      .grid-main { grid-template-columns: 1fr 1fr; }
+      .sticky-col { position: sticky; top: 14px; }
+    }
+    .col { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .step-title { display: flex; align-items: center; gap: 8px; }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 999px; background: #2563eb; color: #fff;
+      font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .step-title h2 { margin: 0; font-size: 14px; font-weight: 700; }
+
+    .dropzone {
+      border: 2px dashed #d1d5db; border-radius: 12px; padding: 22px 14px; text-align: center;
+      cursor: pointer; background: #f9fafb; transition: 0.15s;
+    }
+    .dropzone:hover, .dropzone.drop-active { border-color: #2563eb; background: rgba(37,99,235,0.06); }
+    .drop-plus {
+      width: 40px; height: 40px; border-radius: 999px; border: 1px solid #d1d5db; margin: 0 auto 8px;
+      display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 600;
+    }
+    .drop-main { margin: 0 0 2px; font-size: 14px; font-weight: 600; }
+
+    .thumbs { display: flex; gap: 8px; overflow-x: auto; margin-top: 10px; }
+    .thumb-box { position: relative; width: 50px; height: 50px; border-radius: 8px; overflow: hidden; border: 1px solid #d1d5db; flex-shrink: 0; }
+    .thumb-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb-del {
+      position: absolute; top: 2px; right: 2px; width: 16px; height: 16px; border: none; border-radius: 999px;
+      background: rgba(0,0,0,0.75); color: #fff; font-size: 12px; line-height: 1; cursor: pointer;
+    }
+
+    .examples-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #e5e7eb; }
+    .pill-btn {
+      border: 1px solid #d1d5db; background: #f9fafb; color: inherit; border-radius: 8px;
+      padding: 5px 10px; font-size: 12px; font-weight: 500; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .pill-btn:hover, .pill-btn.active { border-color: #2563eb; box-shadow: 0 0 0 1px #2563eb; }
+    .swatch-dot { width: 14px; height: 14px; border-radius: 999px; border: 1px solid rgba(0,0,0,0.2); display: inline-block; }
+
+    label.lbl { display: block; font-size: 12px; font-weight: 600; color: #6b7280; margin-bottom: 4px; }
+    .field {
+      width: 100%; border: 1px solid #d1d5db; background: #f9fafb; color: #111827;
+      border-radius: 9px; padding: 9px 11px; font-size: 14px; font-family: inherit; outline: none;
+    }
+    .field:focus { border-color: #2563eb; }
+    .field-sm { padding: 7px 9px; font-size: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .two-col { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 520px) { .two-col { grid-template-columns: 1fr 1fr; } }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (min-width: 520px) { .three-col { grid-template-columns: 1fr 1fr 1fr; } }
+    .stack { display: flex; flex-direction: column; gap: 11px; }
+
+    .adv-box { border: 1px solid #e5e7eb; border-radius: 14px; background: #ffffff; overflow: hidden; }
+    .adv-toggle {
+      width: 100%; background: transparent; border: none; color: #6b7280; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .adv-body { padding: 12px 16px 16px; border-top: 1px solid #e5e7eb; display: flex; flex-direction: column; gap: 10px; }
+
+    .stage {
+      border: 1px solid #e5e7eb; border-radius: 12px; padding: 12px;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 35%, rgba(37,99,235,0.10), transparent 70%);
+    }
+    canvas#preview-canvas { border-radius: 12px; box-shadow: 0 12px 28px rgba(0,0,0,0.22); max-height: 420px; width: auto; max-width: 100%; display: block; }
+
+    .play-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+    .play-row input[type="range"] { flex: 1; accent-color: #2563eb; min-width: 0; }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 11px; background: #2563eb; color: #fff;
+      padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:disabled { opacity: 0.6; cursor: wait; }
+    .btn-sec {
+      width: 100%; border: 1px solid #d1d5db; border-radius: 11px; background: #f3f4f6; color: #111827;
+      padding: 11px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-sec:hover { border-color: #2563eb; }
+    .btn-inline { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+    .progress-box { margin-top: 10px; padding: 10px; border-radius: 10px; border: 1px solid #e5e7eb; background: #f9fafb; }
+    .progress-track { width: 100%; height: 8px; border-radius: 999px; background: #e5e7eb; overflow: hidden; margin-top: 6px; }
+    .progress-fill { height: 100%; width: 0%; background: #2563eb; transition: width 0.1s; }
+
+    .badge-mono { font-family: ui-monospace, monospace; font-size: 12px; padding: 3px 8px; border-radius: 7px; border: 1px solid #e5e7eb; background: #f9fafb; color: #6b7280; }
+    .cap-tabs { display: flex; gap: 6px; }
+    .cap-tab { border: 1px solid #d1d5db; background: transparent; color: #6b7280; border-radius: 7px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .cap-tab.active { background: #2563eb; border-color: #2563eb; color: #fff; }
+
+    .item-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; border: 1px solid #e5e7eb; border-radius: 10px; background: #f9fafb; }
+    .item-photo-btn { position: relative; width: 48px; height: 48px; border-radius: 8px; overflow: hidden; border: 1px solid #d1d5db; padding: 0; cursor: pointer; flex-shrink: 0; }
+    .item-photo-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .item-photo-lbl { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; text-align: center; padding: 1px 0; }
+    .item-del { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #d1d5db; background: transparent; color: #6b7280; font-size: 16px; cursor: pointer; flex-shrink: 0; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="card header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="14" height="16" rx="2.5"></rect>
+            <path d="M17 9l4-2.5v11L17 15"></path>
+            <polygon points="8.5,9.5 13,12 8.5,14.5" fill="currentColor" stroke="none"></polygon>
+          </svg>
+        </div>
+        <div>
+          <h1>PromoReel Studio</h1>
+          <p id="header-subtitle" class="muted">3 simple steps: Photo → Price → Download & Post</p>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <div class="seg-group">
+          <button id="mode-single-btn" type="button" class="seg-btn active" onclick="setMode('single')">1 Product</button>
+          <button id="mode-catalog-btn" type="button" class="seg-btn" onclick="setMode('catalog')">Multi-Products</button>
+        </div>
+        <div class="seg-group">
+          <button id="lang-en-btn" type="button" class="seg-btn active" onclick="setLang('en')">EN</button>
+          <button id="lang-fr-btn" type="button" class="seg-btn" onclick="setLang('fr')">FR</button>
+        </div>
+        <select id="currency-select" aria-label="Currency" class="field field-sm" style="width:auto;font-weight:600;">
+          <option value="FCFA">FCFA</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="grid-main">
+      <!-- LEFT COLUMN -->
+      <section class="col">
+        <div id="single-editor-section" class="col">
+          <!-- Step 1 -->
+          <div class="card">
+            <div class="step-head">
+              <div class="step-title">
+                <span class="step-num">1</span>
+                <h2 id="lbl-step1">Add Your Product Photo</h2>
+              </div>
+              <span id="lbl-step1-sub" class="muted">1 to 5 photos</span>
+            </div>
+
+            <div id="single-dropzone" class="dropzone">
+              <input id="single-file-input" type="file" accept="image/*" multiple class="hidden" />
+              <div class="drop-plus">+</div>
+              <p id="lbl-upload-main" class="drop-main">Click or tap here to pick product photos</p>
+              <p id="lbl-upload-hint" class="muted">JPG or PNG from your phone or computer</p>
+            </div>
+            <div id="single-thumbs" class="thumbs"></div>
+
+            <div class="examples-bar">
+              <span id="lbl-try-example" class="muted">Try example:</span>
+              <button type="button" class="pill-btn" onclick="loadDemoPreset('housewares')">🏠 <span data-i18n="catHousewares">Housewares</span></button>
+              <button type="button" class="pill-btn" onclick="loadDemoPreset('electronics')">🎧 <span data-i18n="catElectronics">Electronics</span></button>
+              <button type="button" class="pill-btn" onclick="loadDemoPreset('tools')">🛠️ <span data-i18n="catTools">Tools</span></button>
+            </div>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="card">
+            <div class="step-head">
+              <div class="step-title">
+                <span class="step-num">2</span>
+                <h2 id="lbl-step2">Type Name, Price & WhatsApp</h2>
+              </div>
+            </div>
+
+            <div class="stack">
+              <div>
+                <label for="prod-name" id="lbl-prod-name" class="lbl">Product Name</label>
+                <input id="prod-name" type="text" class="field" />
+              </div>
+
+              <div class="two-col">
+                <div>
+                  <label for="prod-price" id="lbl-prod-price" class="lbl">Price</label>
+                  <input id="prod-price" type="number" min="0" step="any" class="field mono" />
+                </div>
+                <div>
+                  <label for="shop-phone" id="lbl-shop-phone" class="lbl">Your WhatsApp Number</label>
+                  <input id="shop-phone" type="text" class="field mono" />
+                </div>
+              </div>
+
+              <div>
+                <span id="lbl-theme" class="lbl">Video Color Style</span>
+                <div id="theme-grid" class="controls-row"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Multi-Product Editor -->
+        <div id="catalog-editor-section" class="card hidden stack">
+          <div class="step-head" style="margin-bottom:0;">
+            <div class="step-title">
+              <span class="step-num">1</span>
+              <h2 id="lbl-catalog-title">Add Products (2 to 6 items)</h2>
+            </div>
+            <button id="add-catalog-item-btn" type="button" onclick="addBlankCatalogItem()" class="btn-primary btn-inline">+ Add Product</button>
+          </div>
+          <p id="lbl-catalog-sub" class="muted">Tap any photo to replace it, type the name and price, then download one video showing all products!</p>
+          <div id="catalog-items-list" class="stack"></div>
+          <div class="two-col" style="padding-top:10px;border-top:1px solid #e5e7eb;">
+            <div>
+              <label for="catalog-headline" id="lbl-catalog-headline" class="lbl">Video Title</label>
+              <input id="catalog-headline" type="text" class="field" />
+            </div>
+            <div>
+              <label for="shop-phone-cat" id="lbl-shop-phone-cat" class="lbl">Your WhatsApp Number</label>
+              <input id="shop-phone-cat" type="text" class="field mono" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional More Options -->
+        <div class="adv-box">
+          <button id="advanced-toggle-btn" type="button" class="adv-toggle" onclick="toggleAdvanced()">
+            <span id="lbl-more-options">More Options (Discount, Shop Name, Format, Music)</span>
+            <span id="advanced-chevron">▾</span>
+          </button>
+          <div id="advanced-panel" class="adv-body hidden">
+            <div class="two-col">
+              <div>
+                <label for="shop-name" id="lbl-shop-name" class="lbl">Shop Name</label>
+                <input id="shop-name" type="text" class="field field-sm" />
+              </div>
+              <div>
+                <label for="shop-delivery" id="lbl-shop-delivery" class="lbl">Delivery Note</label>
+                <input id="shop-delivery" type="text" class="field field-sm" />
+              </div>
+              <div>
+                <label for="prod-old-price" id="lbl-prod-old-price" class="lbl">Old Price (shows % off)</label>
+                <input id="prod-old-price" type="number" min="0" step="any" class="field field-sm mono" />
+              </div>
+              <div>
+                <label for="prod-badge" id="lbl-prod-badge" class="lbl">Promo Tag</label>
+                <input id="prod-badge" type="text" class="field field-sm" />
+              </div>
+            </div>
+
+            <div>
+              <label for="prod-hook" id="lbl-prod-hook" class="lbl">Top Headline</label>
+              <input id="prod-hook" type="text" class="field field-sm" />
+            </div>
+
+            <div>
+              <label for="prod-features" id="lbl-prod-features" class="lbl">3 Short Highlights (1 per line)</label>
+              <textarea id="prod-features" rows="3" class="field field-sm" style="resize:none;"></textarea>
+            </div>
+
+            <div class="three-col">
+              <div>
+                <label for="aspect-select" id="lbl-aspect" class="lbl">Video Size</label>
+                <select id="aspect-select" class="field field-sm">
+                  <option value="9:16">9:16 TikTok / Reels</option>
+                  <option value="4:5">4:5 IG / FB Feed</option>
+                  <option value="1:1">1:1 Square</option>
+                </select>
+              </div>
+              <div>
+                <label for="duration-select" id="lbl-duration" class="lbl">Length</label>
+                <select id="duration-select" class="field field-sm">
+                  <option value="9">9 sec</option>
+                  <option value="12" selected>12 sec</option>
+                  <option value="15">15 sec</option>
+                </select>
+              </div>
+              <div>
+                <label for="music-select" id="lbl-music" class="lbl">Music Beat</label>
+                <div style="display:flex;gap:4px;">
+                  <select id="music-select" class="field field-sm" style="flex:1;min-width:0;">
+                    <option value="afro">Afro-Pop</option>
+                    <option value="tech">Tech Beat</option>
+                    <option value="upbeat">Upbeat</option>
+                    <option value="none">No Music</option>
+                  </select>
+                  <button id="test-music-btn" type="button" onclick="toggleMusicPreview()" class="pill-btn" style="padding:0 10px;">♪</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Step 3 -->
+      <aside class="col sticky-col">
+        <div class="card">
+          <div class="step-head">
+            <div class="step-title">
+              <span class="step-num">3</span>
+              <h2 id="lbl-step3">Download & Publish</h2>
+            </div>
+            <span id="aspect-badge" class="badge-mono">9:16 • 12s</span>
+          </div>
+
+          <div class="stage">
+            <canvas id="preview-canvas" width="405" height="720"></canvas>
+          </div>
+
+          <div class="play-row">
+            <button id="play-pause-btn" type="button" onclick="togglePlay()" class="btn-sec btn-inline">
+              <span id="play-icon">⏸</span> <span id="play-label">Pause</span>
+            </button>
+            <input id="timeline-scrubber" type="range" min="0" max="1000" value="0" aria-label="Video timeline" />
+            <span id="time-readout" class="muted mono" style="flex-shrink:0;">0s / 12s</span>
+          </div>
+
+          <div id="export-progress-wrap" class="progress-box hidden">
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;">
+              <span id="export-status-text">Saving your video...</span>
+              <span id="export-percent" class="mono">0%</span>
+            </div>
+            <div class="progress-track"><div id="export-bar" class="progress-fill"></div></div>
+          </div>
+
+          <div class="two-col" style="margin-top:12px;">
+            <button id="export-video-btn" type="button" onclick="exportVideo()" class="btn-primary">
+              <span>⬇</span><span id="lbl-export-video">Download Video</span>
+            </button>
+            <button id="export-poster-btn" type="button" onclick="exportPoster()" class="btn-sec">
+              <span>🖼</span><span id="lbl-export-poster">Download Image</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card stack">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <h2 id="lbl-captions-title" style="margin:0;font-size:14px;font-weight:700;">Post Text (Ready to Paste)</h2>
+            <div class="cap-tabs">
+              <button id="cap-tab-tiktok" type="button" class="cap-tab active" onclick="setCaptionPlatform('tiktok')">TikTok</button>
+              <button id="cap-tab-instagram" type="button" class="cap-tab" onclick="setCaptionPlatform('instagram')">Instagram</button>
+              <button id="cap-tab-facebook" type="button" class="cap-tab" onclick="setCaptionPlatform('facebook')">Facebook</button>
+            </div>
+          </div>
+          <textarea id="caption-output" rows="5" readonly class="field field-sm" style="resize:none;line-height:1.5;"></textarea>
+          <button id="copy-caption-btn" type="button" onclick="copyCaption()" class="btn-sec" style="font-size:13px;">Copy Post Text</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <input id="catalog-item-file-input" type="file" accept="image/*" class="hidden" />
+
+  <script>
+    const I18N = {
+      en: {
+        subtitle: '3 simple steps: Photo → Price → Download & Post',
+        modeSingle: '1 Product', modeCatalog: 'Multi-Products',
+        step1: 'Add Your Product Photo', step1Sub: '1 to 5 photos',
+        uploadMain: 'Click or tap here to pick product photos', uploadHint: 'JPG or PNG from your phone or computer',
+        tryExample: 'Try example:', catHousewares: 'Housewares', catElectronics: 'Electronics', catTools: 'Tools',
+        step2: 'Type Name, Price & WhatsApp', prodName: 'Product Name', prodPrice: 'Price', shopPhone: 'Your WhatsApp Number',
+        theme: 'Video Color Style', catalogTitle: 'Add Products (2 to 6 items)',
+        catalogSub: 'Tap any photo to replace it, type the name and price, then download one video showing all products!',
+        addProduct: '+ Add Product', catalogHeadline: 'Video Title',
+        moreOptions: 'More Options (Discount, Shop Name, Format, Music)',
+        shopName: 'Shop Name', shopDelivery: 'Delivery Note', prodOldPrice: 'Old Price (shows % off)',
+        prodBadge: 'Promo Tag', prodHook: 'Top Headline', prodFeatures: '3 Short Highlights (1 per line)',
+        aspect: 'Video Size', duration: 'Length', music: 'Music Beat',
+        step3: 'Download & Publish', play: 'Play', pause: 'Pause',
+        exportVideo: 'Download Video', exportPoster: 'Download Image',
+        captionsTitle: 'Post Text (Ready to Paste)', copyCaption: 'Copy Post Text',
+        copied: '✓ Copied! Paste it on TikTok, Instagram or Facebook',
+        rendering: 'Saving your video...', renderDone: 'Video downloaded!',
+        orderNow: 'ORDER ON WHATSAPP', commentBelow: 'COMMENT ITEM # TO ORDER', changePhoto: 'Photo'
+      },
+      fr: {
+        subtitle: '3 étapes simples : Photo → Prix → Télécharger & Publier',
+        modeSingle: '1 Produit', modeCatalog: 'Multi-Produits',
+        step1: 'Ajoutez la Photo du Produit', step1Sub: '1 à 5 photos',
+        uploadMain: 'Cliquez ici pour choisir vos photos produits', uploadHint: 'JPG ou PNG depuis votre téléphone ou PC',
+        tryExample: 'Exemples :', catHousewares: 'Ménager', catElectronics: 'Électronique', catTools: 'Outils',
+        step2: 'Nom, Prix & Numéro WhatsApp', prodName: 'Nom du Produit', prodPrice: 'Prix', shopPhone: 'Votre Numéro WhatsApp',
+        theme: 'Couleur de la Vidéo', catalogTitle: 'Ajoutez vos Produits (2 à 6 articles)',
+        catalogSub: 'Cliquez sur une photo pour la changer, entrez le nom et le prix, puis téléchargez la vidéo !',
+        addProduct: '+ Ajouter Produit', catalogHeadline: 'Titre de la Vidéo',
+        moreOptions: 'Plus d’options (Promo %, Nom Boutique, Format, Musique)',
+        shopName: 'Nom de la Boutique', shopDelivery: 'Info Livraison', prodOldPrice: 'Ancien Prix (affiche -%)',
+        prodBadge: 'Badge Promo', prodHook: 'Phrase d’Accroche', prodFeatures: '3 Points Forts (1 par ligne)',
+        aspect: 'Format Vidéo', duration: 'Durée', music: 'Musique',
+        step3: 'Télécharger & Publier', play: 'Lire', pause: 'Pause',
+        exportVideo: 'Télécharger Vidéo', exportPoster: 'Télécharger Image',
+        captionsTitle: 'Texte d’Annonce (Prêt à Coller)', copyCaption: 'Copier le Texte',
+        copied: '✓ Copié ! Collez sur TikTok, Instagram ou Facebook',
+        rendering: 'Enregistrement de votre vidéo...', renderDone: 'Vidéo téléchargée !',
+        orderNow: 'COMMANDEZ SUR WHATSAPP', commentBelow: 'COMMENTEZ LE N° POUR COMMANDER', changePhoto: 'Photo'
+      }
+    };
+
+    const THEMES = {
+      housewares: { id: 'housewares', nameEn: 'Warm', nameFr: 'Chaud', bgTop: '#241914', bgBottom: '#130D0A', glow: 'rgba(234,138,72,0.30)', accent: '#F59E0B', accent2: '#EA580C', accentText: '#1A1008', cardBg: '#FFFBF5', textMain: '#FFFDF9', textMuted: '#D6C6B8', badgeBg: '#EA580C', badgeText: '#FFFFFF', chipBg: 'rgba(255,255,255,0.11)', swatch: ['#EA580C', '#241914'] },
+      electronics: { id: 'electronics', nameEn: 'Tech', nameFr: 'Tech', bgTop: '#0B1626', bgBottom: '#050A14', glow: 'rgba(14,165,233,0.32)', accent: '#38BDF8', accent2: '#0284C7', accentText: '#04121E', cardBg: '#F1F7FC', textMain: '#F8FAFC', textMuted: '#94A3B8', badgeBg: '#0EA5E9', badgeText: '#031524', chipBg: 'rgba(56,189,248,0.14)', swatch: ['#0EA5E9', '#0B1626'] },
+      tools: { id: 'tools', nameEn: 'Tools', nameFr: 'Outils', bgTop: '#1A1C1F', bgBottom: '#0C0D0F', glow: 'rgba(250,204,21,0.26)', accent: '#FACC15', accent2: '#EAB308', accentText: '#111214', cardBg: '#F8F8F6', textMain: '#FFFFFF', textMuted: '#B8BDC7', badgeBg: '#FACC15', badgeText: '#111214', chipBg: 'rgba(250,204,21,0.14)', swatch: ['#FACC15', '#1A1C1F'] },
+      flash: { id: 'flash', nameEn: 'Promo', nameFr: 'Promo', bgTop: '#3B0A14', bgBottom: '#160307', glow: 'rgba(244,63,94,0.36)', accent: '#FDE047', accent2: '#E11D48', accentText: '#1D060A', cardBg: '#FFFFFF', textMain: '#FFFFFF', textMuted: '#F5C2CC', badgeBg: '#E11D48', badgeText: '#FFFFFF', chipBg: 'rgba(255,255,255,0.13)', swatch: ['#E11D48', '#FDE047'] },
+      retail: { id: 'retail', nameEn: 'Light', nameFr: 'Clair', bgTop: '#F7F5F0', bgBottom: '#E9E4DA', glow: 'rgba(15,118,110,0.14)', accent: '#0F766E', accent2: '#115E59', accentText: '#FFFFFF', cardBg: '#FFFFFF', textMain: '#18181B', textMuted: '#52525B', badgeBg: '#DC2626', badgeText: '#FFFFFF', chipBg: 'rgba(24,24,27,0.07)', swatch: ['#0F766E', '#F7F5F0'] }
+    };
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y); ctx.closePath();
+    }
+
+    function createDemoProductImage(kind) {
+      const c = document.createElement('canvas'); c.width = 900; c.height = 900;
+      const g = c.getContext('2d');
+      if (kind === 'blender') {
+        const bg = g.createLinearGradient(0, 0, 900, 900); bg.addColorStop(0, '#FFF6EC'); bg.addColorStop(1, '#F5E1CC');
+        g.fillStyle = bg; g.fillRect(0, 0, 900, 900);
+        g.fillStyle = 'rgba(70,35,15,0.14)'; g.beginPath(); g.ellipse(450, 775, 220, 34, 0, 0, Math.PI * 2); g.fill();
+        g.fillStyle = '#1F2024'; roundRectPath(g, 310, 545, 280, 220, 34); g.fill();
+        g.fillStyle = '#EA580C'; roundRectPath(g, 325, 530, 250, 28, 12); g.fill();
+        g.fillStyle = '#2E3036'; g.beginPath(); g.arc(450, 655, 54, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#F59E0B'; g.lineWidth = 6; g.beginPath(); g.arc(450, 655, 42, -2.3, 1.1); g.stroke();
+        g.save();
+        g.beginPath(); g.moveTo(315, 195); g.lineTo(585, 195); g.lineTo(550, 530); g.lineTo(350, 530); g.closePath();
+        g.fillStyle = 'rgba(255,255,255,0.82)'; g.fill(); g.lineWidth = 5; g.strokeStyle = 'rgba(120,130,145,0.45)'; g.stroke();
+        g.clip(); g.fillStyle = '#EA580C';
+        g.beginPath(); g.moveTo(300, 325); g.bezierCurveTo(380, 295, 500, 355, 600, 315); g.lineTo(600, 540); g.lineTo(300, 540); g.closePath(); g.fill();
+        g.restore();
+        g.strokeStyle = '#27272A'; g.lineWidth = 24; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(582, 235); g.quadraticCurveTo(685, 255, 650, 435); g.quadraticCurveTo(625, 485, 562, 485); g.stroke();
+        g.fillStyle = '#1F2024'; roundRectPath(g, 300, 152, 300, 48, 16); g.fill(); roundRectPath(g, 390, 122, 120, 36, 12); g.fill();
+      } else if (kind === 'headphones') {
+        const bg = g.createLinearGradient(0, 0, 900, 900); bg.addColorStop(0, '#EBF5FF'); bg.addColorStop(1, '#CFE5FA');
+        g.fillStyle = bg; g.fillRect(0, 0, 900, 900);
+        g.fillStyle = 'rgba(15,23,42,0.16)'; g.beginPath(); g.ellipse(450, 765, 210, 30, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#0F172A'; g.lineWidth = 54; g.lineCap = 'round';
+        g.beginPath(); g.arc(450, 440, 230, Math.PI * 1.05, Math.PI * 1.95); g.stroke();
+        [248, 652].forEach((cx, idx) => {
+          const dir = idx === 0 ? 1 : -1;
+          g.fillStyle = '#0F172A'; roundRectPath(g, cx - 64, 480, 128, 220, 60); g.fill();
+          g.strokeStyle = '#38BDF8'; g.lineWidth = 7; roundRectPath(g, cx - 44, 512, 88, 156, 42); g.stroke();
+          g.fillStyle = '#334155'; roundRectPath(g, cx + (dir > 0 ? 28 : -76), 495, 48, 190, 24); g.fill();
+        });
+      } else if (kind === 'drill') {
+        const bg = g.createLinearGradient(0, 0, 900, 900); bg.addColorStop(0, '#FEFCE8'); bg.addColorStop(1, '#FDE68A');
+        g.fillStyle = bg; g.fillRect(0, 0, 900, 900);
+        g.fillStyle = '#18181B'; roundRectPath(g, 290, 620, 280, 120, 22); g.fill();
+        g.fillStyle = '#FACC15'; roundRectPath(g, 315, 650, 95, 52, 10); g.fill();
+        g.fillStyle = '#18181B'; g.font = '800 26px system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('21V', 362, 685);
+        g.save(); g.translate(455, 440); g.rotate(0.22);
+        g.fillStyle = '#27272A'; roundRectPath(g, -46, 0, 92, 225, 24); g.fill();
+        g.fillStyle = '#FACC15'; roundRectPath(g, -26, 24, 52, 160, 14); g.fill();
+        g.fillStyle = '#DC2626'; roundRectPath(g, 38, 22, 34, 54, 10); g.fill();
+        g.restore();
+        g.fillStyle = '#EAB308'; roundRectPath(g, 245, 255, 340, 175, 36); g.fill();
+        g.fillStyle = '#18181B'; roundRectPath(g, 245, 255, 92, 175, 30); g.fill();
+        g.fillStyle = '#27272A'; roundRectPath(g, 580, 275, 65, 135, 14); g.fill();
+        g.fillStyle = '#3F3F46'; roundRectPath(g, 642, 290, 82, 105, 16); g.fill();
+        g.fillStyle = '#94A3B8'; roundRectPath(g, 722, 330, 115, 24, 6); g.fill();
+      } else {
+        const bg = g.createLinearGradient(0, 0, 900, 900); bg.addColorStop(0, '#ECFEFF'); bg.addColorStop(1, '#CCFBF1');
+        g.fillStyle = bg; g.fillRect(0, 0, 900, 900);
+        g.fillStyle = '#0F172A'; roundRectPath(g, 295, 165, 310, 565, 42); g.fill();
+        g.fillStyle = '#020617'; roundRectPath(g, 345, 235, 210, 125, 18); g.fill();
+        g.fillStyle = '#2DD4BF'; g.font = '800 58px monospace'; g.textAlign = 'center'; g.fillText('100%', 450, 312);
+        g.fillStyle = '#14B8A6'; roundRectPath(g, 370, 595, 160, 44, 22); g.fill();
+        g.fillStyle = '#042F2E'; g.font = '800 22px system-ui, sans-serif'; g.fillText('20 000 mAh', 450, 624);
+      }
+      const img = new Image(); img.src = c.toDataURL('image/png'); return img;
+    }
+
+    const DEMO_IMAGES = {
+      blender: createDemoProductImage('blender'),
+      headphones: createDemoProductImage('headphones'),
+      drill: createDemoProductImage('drill'),
+      powerbank: createDemoProductImage('powerbank')
+    };
+
+    const STORAGE_KEY = 'promoreel_studio_shop_v1';
+    function loadSavedShop() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (_) {}
+      return { shopName: 'My Online Shop', shopPhone: '+225 07 00 00 00 00', shopDelivery: 'Fast Delivery Available', currency: 'FCFA' };
+    }
+    const savedShop = loadSavedShop();
+
+    const state = {
+      lang: 'en', mode: 'single', currency: savedShop.currency || 'FCFA', theme: 'housewares',
+      aspect: '9:16', duration: 12, music: 'afro', captionPlatform: 'tiktok',
+      shopName: savedShop.shopName || 'My Online Shop',
+      shopPhone: savedShop.shopPhone || '+225 07 00 00 00 00',
+      shopDelivery: savedShop.shopDelivery || 'Fast Delivery Available',
+      single: {
+        name: 'Pro 1200W Multi-Blender', hook: 'Upgrade Your Kitchen Today!', badge: 'FLASH SALE',
+        price: 18500, oldPrice: 25000,
+        features: ['6 Stainless Steel Blades', 'Crushes Ice in Seconds', '1.8L Strong Pitcher'],
+        photos: [DEMO_IMAGES.blender]
+      },
+      catalog: {
+        headline: 'NEW ARRIVALS THIS WEEK!', cta: 'Comment item # or WhatsApp us!',
+        items: [
+          { id: 1, name: 'Pro 1200W Multi-Blender', price: 18500, oldPrice: 25000, img: DEMO_IMAGES.blender },
+          { id: 2, name: 'Wireless ANC Headphones', price: 14000, oldPrice: 19500, img: DEMO_IMAGES.headphones },
+          { id: 3, name: '21V Cordless Drill Kit', price: 29000, oldPrice: 36000, img: DEMO_IMAGES.drill },
+          { id: 4, name: '20000mAh PowerBank', price: 11500, oldPrice: 15000, img: DEMO_IMAGES.powerbank }
+        ]
+      },
+      isPlaying: true, progress: 0, lastTick: performance.now(), isRecording: false, pendingCatalogItemId: null
+    };
+
+    function persistShop() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ shopName: state.shopName, shopPhone: state.shopPhone, shopDelivery: state.shopDelivery, currency: state.currency })); } catch (_) {}
+    }
+
+    function formatPrice(val) {
+      const n = Number(val); if (!n || isNaN(n) || n <= 0) return '';
+      if (state.currency === 'FCFA') return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' FCFA';
+      if (state.currency === 'USD') return '$' + (Number.isInteger(n) ? n.toLocaleString('en-US') : n.toFixed(2));
+      return (Number.isInteger(n) ? n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : n.toFixed(2).replace('.', ',')) + ' €';
+    }
+
+    function calcDiscount(price, oldPrice) { const p = Number(price), o = Number(oldPrice); return (p > 0 && o > p) ? Math.round(((o - p) / o) * 100) : 0; }
+    function getTotalDuration() { return state.mode === 'single' ? (Number(state.duration) || 12) : (2.5 + Math.max(1, state.catalog.items.length) * 3.2 + 2.8); }
+    function getAspectDimensions(baseHeight) {
+      if (state.aspect === '9:16') return { w: Math.round(baseHeight * 9 / 16), h: baseHeight };
+      if (state.aspect === '4:5') return { w: Math.round(baseHeight * 4 / 5), h: baseHeight };
+      return { w: baseHeight, h: baseHeight };
+    }
+
+    function easeOutCubic(t) { const c = Math.max(0, Math.min(1, t)); return 1 - Math.pow(1 - c, 3); }
+    function easeOutBack(t) { const c = Math.max(0, Math.min(1, t)); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2); }
+    function wrapLines(ctx, text, maxWidth, maxLines = 2) {
+      const words = String(text || '').trim().split(/\s+/).filter(Boolean); if (!words.length) return [];
+      const lines = []; let cur = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const test = cur + ' ' + words[i];
+        if (ctx.measureText(test).width <= maxWidth) cur = test;
+        else { lines.push(cur); cur = words[i]; if (lines.length === maxLines - 1) break; }
+      }
+      lines.push(cur); return lines.slice(0, maxLines);
+    }
+
+    function drawImageSmart(ctx, img, x, y, w, h, localT, radius) {
+      if (!img || !img.complete || img.naturalWidth === 0) return;
+      ctx.save(); roundRectPath(ctx, x, y, w, h, radius); ctx.clip();
+      const theme = THEMES[state.theme] || THEMES.housewares;
+      ctx.fillStyle = theme.cardBg; ctx.fillRect(x, y, w, h);
+      const scale = 1.0 + localT * 0.08;
+      const imgRatio = img.naturalWidth / img.naturalHeight, boxRatio = w / h;
+      let dw, dh;
+      if (imgRatio > boxRatio) { dw = w * 0.92 * scale; dh = dw / imgRatio; } else { dh = h * 0.92 * scale; dw = dh * imgRatio; }
+      ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+      ctx.restore();
+    }
+
+    function drawBackdrop(ctx, W, H, theme, progress) {
+      const grad = ctx.createLinearGradient(0, 0, 0, H); grad.addColorStop(0, theme.bgTop); grad.addColorStop(1, theme.bgBottom);
+      ctx.fillStyle = grad; ctx.fillRect(0, 0, W, H);
+      const gx = W * (0.5 + Math.sin(progress * Math.PI * 2) * 0.12), gy = H * (0.34 + Math.cos(progress * Math.PI * 2) * 0.05);
+      const rad = ctx.createRadialGradient(gx, gy, W * 0.04, gx, gy, W * 0.85);
+      rad.addColorStop(0, theme.glow); rad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rad; ctx.fillRect(0, 0, W, H);
+    }
+
+    function drawHeaderBar(ctx, W, H, theme, badgeText, progress) {
+      const U = Math.min(W, H * 0.62), padX = W * 0.055, topY = H * 0.036, barH = Math.max(24, H * 0.044);
+      ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fillRect(padX, H * 0.018, W - padX * 2, Math.max(3, H * 0.0045));
+      ctx.fillStyle = theme.accent; ctx.fillRect(padX, H * 0.018, (W - padX * 2) * progress, Math.max(3, H * 0.0045));
+      ctx.font = `700 ${Math.round(U * 0.038)}px system-ui, sans-serif`; ctx.fillStyle = theme.textMain; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText((state.shopName || 'MY SHOP').toUpperCase().slice(0, 22), padX, topY + barH * 0.55);
+      if (badgeText) {
+        ctx.font = `800 ${Math.round(U * 0.031)}px system-ui, sans-serif`;
+        const txt = badgeText.toUpperCase().slice(0, 18), bw = ctx.measureText(txt).width + U * 0.07, bh = Math.max(22, U * 0.068);
+        const bx = W - padX - bw, by = topY + barH * 0.55 - bh / 2;
+        ctx.fillStyle = theme.badgeBg; roundRectPath(ctx, bx, by, bw, bh, bh / 2); ctx.fill();
+        ctx.fillStyle = theme.badgeText; ctx.textAlign = 'center'; ctx.fillText(txt, bx + bw / 2, by + bh / 2 + 1);
+      }
+    }
+
+    function drawFooterCTA(ctx, W, H, theme, ctaHeadline, pulse) {
+      const U = Math.min(W, H * 0.62), boxW = Math.min(W * 0.89, U * 1.28), boxX = (W - boxW) / 2, boxH = H * 0.12, boxY = H - boxH - H * 0.028;
+      ctx.save();
+      const s = 1 + pulse * 0.02; ctx.translate(W / 2, boxY + boxH / 2); ctx.scale(s, s); ctx.translate(-W / 2, -(boxY + boxH / 2));
+      const grad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH); grad.addColorStop(0, theme.accent); grad.addColorStop(1, theme.accent2);
+      ctx.fillStyle = grad; roundRectPath(ctx, boxX, boxY, boxW, boxH, Math.min(22, boxH * 0.26)); ctx.fill();
+      ctx.fillStyle = theme.accentText; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = `800 ${Math.round(U * 0.034)}px system-ui, sans-serif`; ctx.fillText(ctaHeadline, W / 2, boxY + boxH * 0.25);
+      ctx.font = `900 ${Math.round(U * 0.05)}px system-ui, sans-serif`; ctx.fillText('📲 ' + (state.shopPhone || '+225 07 00 00 00 00'), W / 2, boxY + boxH * 0.59);
+      if (state.shopDelivery) {
+        ctx.font = `600 ${Math.round(U * 0.027)}px system-ui, sans-serif`; ctx.globalAlpha = 0.86;
+        ctx.fillText(state.shopDelivery.slice(0, 42), W / 2, boxY + boxH * 0.86);
+      }
+      ctx.restore();
+    }
+
+    function drawPriceBlock(ctx, W, H, theme, price, oldPrice, centerX, topY, scaleFactor) {
+      const priceText = formatPrice(price); if (!priceText) return;
+      const U = Math.min(W, H * 0.62), discount = calcDiscount(price, oldPrice);
+      ctx.save(); ctx.translate(centerX, topY); ctx.scale(scaleFactor, scaleFactor);
+      ctx.font = `900 ${Math.round(U * 0.068)}px system-ui, sans-serif`;
+      const pillW = Math.min(W * 0.84, ctx.measureText(priceText).width + U * 0.14), pillH = U * 0.125;
+      ctx.shadowColor = 'rgba(0,0,0,0.34)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 5;
+      ctx.fillStyle = theme.accent; roundRectPath(ctx, -pillW / 2, 0, pillW, pillH, pillH / 2); ctx.fill();
+      ctx.shadowColor = 'transparent'; ctx.fillStyle = theme.accentText; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(priceText, 0, pillH / 2 + 1);
+      if (discount > 0) {
+        const oldStr = formatPrice(oldPrice); ctx.font = `700 ${Math.round(U * 0.036)}px system-ui, sans-serif`;
+        const ow = ctx.measureText(oldStr).width;
+        ctx.fillStyle = theme.textMuted; ctx.textAlign = 'right'; ctx.fillText(oldStr, -U * 0.02, -U * 0.036);
+        ctx.strokeStyle = '#EF4444'; ctx.lineWidth = Math.max(2, U * 0.005);
+        ctx.beginPath(); ctx.moveTo(-U * 0.02 - ow - 4, -U * 0.036); ctx.lineTo(-U * 0.02 + 4, -U * 0.036); ctx.stroke();
+        const bw = U * 0.15, bh = U * 0.056;
+        ctx.fillStyle = '#EF4444'; roundRectPath(ctx, U * 0.01, -U * 0.064, bw, bh, bh / 2); ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center'; ctx.font = `800 ${Math.round(U * 0.032)}px system-ui, sans-serif`;
+        ctx.fillText(`-${discount}%`, U * 0.01 + bw / 2, -U * 0.064 + bh / 2 + 1);
+      }
+      ctx.restore();
+    }
+
+    function renderFrame(ctx, W, H, progress) {
+      const theme = THEMES[state.theme] || THEMES.housewares, U = Math.min(W, H * 0.62);
+      const contentW = Math.min(W * 0.89, U * 1.28), contentX = (W - contentW) / 2;
+
+      if (state.mode === 'single') {
+        const p = state.single, photos = p.photos.length ? p.photos : [DEMO_IMAGES.blender];
+        drawBackdrop(ctx, W, H, theme, progress); drawHeaderBar(ctx, W, H, theme, p.badge, progress);
+        const photoIdx = Math.min(photos.length - 1, Math.floor(progress * photos.length));
+        const photoLocalT = (progress * photos.length) - photoIdx;
+
+        ctx.save(); ctx.globalAlpha = easeOutCubic(Math.min(1, progress * 7)); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        if (p.hook) { ctx.font = `700 ${Math.round(U * 0.036)}px system-ui, sans-serif`; ctx.fillStyle = theme.accent; ctx.fillText(p.hook.toUpperCase().slice(0, 38), W / 2, H * 0.095); }
+        ctx.font = `900 ${Math.round(U * 0.062)}px system-ui, sans-serif`; ctx.fillStyle = theme.textMain;
+        wrapLines(ctx, p.name || 'Product Name', contentW, 2).forEach((line, i) => ctx.fillText(line, W / 2, H * 0.095 + U * 0.048 + i * U * 0.072));
+        ctx.restore();
+
+        const stageTop = H * 0.22, stageH = H * 0.305, stageW = Math.min(contentW, stageH * 1.38), stageX = (W - stageW) / 2;
+        ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.30)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+        ctx.fillStyle = theme.cardBg; roundRectPath(ctx, stageX, stageTop, stageW, stageH, Math.min(26, U * 0.05)); ctx.fill(); ctx.restore();
+        drawImageSmart(ctx, photos[photoIdx], stageX, stageTop, stageW, stageH, photoLocalT, Math.min(26, U * 0.05));
+
+        const feats = (p.features || []).filter(f => f.trim()).slice(0, 3), chipH = H * 0.036, chipGap = H * 0.009;
+        feats.forEach((feat, idx) => {
+          const t = easeOutCubic((progress - (0.14 + idx * 0.13)) / 0.14); if (t <= 0) return;
+          const cy = H * 0.545 + idx * (chipH + chipGap), sx = (1 - t) * U * 0.12;
+          ctx.save(); ctx.globalAlpha = t; ctx.fillStyle = theme.chipBg; roundRectPath(ctx, contentX + sx, cy, contentW, chipH, chipH * 0.45); ctx.fill();
+          ctx.fillStyle = theme.accent; ctx.font = `800 ${Math.round(U * 0.034)}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+          ctx.fillText('✓', contentX + sx + U * 0.04, cy + chipH / 2);
+          ctx.fillStyle = theme.textMain; ctx.font = `600 ${Math.round(U * 0.033)}px system-ui, sans-serif`;
+          ctx.fillText(feat.slice(0, 38), contentX + sx + U * 0.095, cy + chipH / 2); ctx.restore();
+        });
+
+        drawPriceBlock(ctx, W, H, theme, p.price, p.oldPrice, W / 2, H * 0.745, Math.max(0.01, easeOutBack((progress - 0.1) / 0.18)));
+        drawFooterCTA(ctx, W, H, theme, I18N[state.lang].orderNow, progress > 0.72 ? Math.abs(Math.sin((progress - 0.72) * Math.PI * 10)) : 0);
+      } else {
+        const items = state.catalog.items, totalDur = getTotalDuration(), curSec = progress * totalDur;
+        const introDur = 2.5, itemDur = 3.2, itemsEnd = introDur + items.length * itemDur;
+        drawBackdrop(ctx, W, H, theme, progress); drawHeaderBar(ctx, W, H, theme, `${items.length} ITEMS`, progress);
+
+        if (curSec < introDur) {
+          const lt = curSec / introDur;
+          ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.font = `900 ${Math.round(U * 0.072)}px system-ui, sans-serif`; ctx.fillStyle = theme.textMain;
+          wrapLines(ctx, state.catalog.headline || 'NEW ARRIVALS!', contentW, 2).forEach((line, i) => ctx.fillText(line, W / 2, H * 0.115 + i * U * 0.084));
+          ctx.restore();
+          const gap = U * 0.032, cellH = (H * 0.52 - gap) / 2, cellW = Math.min((contentW - gap) / 2, cellH * 1.15), gridX = (W - (cellW * 2 + gap)) / 2;
+          items.slice(0, 4).forEach((item, idx) => {
+            const cx = gridX + (idx % 2) * (cellW + gap), cy = H * 0.27 + Math.floor(idx / 2) * (cellH + gap);
+            const pop = easeOutBack(Math.max(0, Math.min(1, (lt - idx * 0.12) * 3)));
+            ctx.save(); ctx.translate(cx + cellW / 2, cy + cellH / 2); ctx.scale(pop, pop); ctx.translate(-(cx + cellW / 2), -(cy + cellH / 2));
+            drawImageSmart(ctx, item.img, cx, cy, cellW, cellH, lt, 16);
+            ctx.fillStyle = theme.accent; roundRectPath(ctx, cx + 10, cy + 10, U * 0.11, U * 0.074, 10); ctx.fill();
+            ctx.fillStyle = theme.accentText; ctx.font = `900 ${Math.round(U * 0.04)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.fillText(`#${idx + 1}`, cx + 10 + U * 0.055, cy + 10 + U * 0.037); ctx.restore();
+          });
+          drawFooterCTA(ctx, W, H, theme, I18N[state.lang].commentBelow, 0);
+        } else if (curSec < itemsEnd && items.length > 0) {
+          const idx = Math.min(items.length - 1, Math.floor((curSec - introDur) / itemDur)), lt = ((curSec - introDur) % itemDur) / itemDur, item = items[idx];
+          const nw = U * 0.21, nh = U * 0.088;
+          ctx.fillStyle = theme.accent; roundRectPath(ctx, W / 2 - nw / 2, H * 0.10, nw, nh, nh / 2); ctx.fill();
+          ctx.fillStyle = theme.accentText; ctx.font = `900 ${Math.round(U * 0.05)}px system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(`#${idx + 1}`, W / 2, H * 0.10 + nh / 2 + 1);
+          ctx.font = `900 ${Math.round(U * 0.058)}px system-ui, sans-serif`; ctx.fillStyle = theme.textMain; ctx.textBaseline = 'top';
+          wrapLines(ctx, item.name || `Item #${idx + 1}`, contentW, 2).forEach((line, i) => ctx.fillText(line, W / 2, H * 0.17 + i * U * 0.066));
+          const stageTop = H * 0.28, stageH = H * 0.375, stageW = Math.min(contentW, stageH * 1.25), stageX = (W - stageW) / 2;
+          ctx.fillStyle = theme.cardBg; roundRectPath(ctx, stageX, stageTop, stageW, stageH, 22); ctx.fill();
+          drawImageSmart(ctx, item.img, stageX, stageTop, stageW, stageH, lt, 22);
+          drawPriceBlock(ctx, W, H, theme, item.price, item.oldPrice, W / 2, H * 0.74, Math.max(0.01, easeOutBack(Math.min(1, lt * 3.8))));
+          drawFooterCTA(ctx, W, H, theme, I18N[state.lang].commentBelow, 0);
+        } else {
+          const lt = Math.min(1, (curSec - itemsEnd) / Math.max(0.1, totalDur - itemsEnd));
+          ctx.fillStyle = theme.textMain; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `900 ${Math.round(U * 0.064)}px system-ui, sans-serif`;
+          wrapLines(ctx, state.catalog.cta, contentW, 2).forEach((line, i) => ctx.fillText(line, W / 2, H * 0.165 + i * U * 0.078));
+          const gap = 8, rowH = Math.min(H * 0.072, (H * 0.50 - gap * Math.max(0, items.length - 1)) / Math.max(1, items.length));
+          items.slice(0, 6).forEach((item, idx) => {
+            const ry = H * 0.295 + idx * (rowH + gap);
+            ctx.fillStyle = theme.chipBg; roundRectPath(ctx, contentX, ry, contentW, rowH, 12); ctx.fill();
+            ctx.fillStyle = theme.accent; ctx.font = `900 ${Math.round(U * 0.036)}px system-ui, sans-serif`; ctx.textAlign = 'left'; ctx.fillText(`#${idx + 1}`, contentX + U * 0.04, ry + rowH / 2);
+            ctx.fillStyle = theme.textMain; ctx.font = `700 ${Math.round(U * 0.033)}px system-ui, sans-serif`; ctx.fillText((item.name || '').slice(0, 22), contentX + U * 0.13, ry + rowH / 2);
+            ctx.fillStyle = theme.accent; ctx.font = `800 ${Math.round(U * 0.034)}px system-ui, sans-serif`; ctx.textAlign = 'right'; ctx.fillText(formatPrice(item.price), contentX + contentW - U * 0.04, ry + rowH / 2);
+          });
+          drawFooterCTA(ctx, W, H, theme, I18N[state.lang].orderNow, Math.abs(Math.sin(lt * Math.PI * 6)));
+        }
+      }
+    }
+
+    let previewAudioEngine = null;
+    function createBeatEngine(style, destMode = 'speakers') {
+      if (style === 'none') return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext; if (!AudioCtx) return null;
+      const ctx = new AudioCtx(), master = ctx.createGain(); master.gain.value = 0.28;
+      let streamDest = null;
+      if (destMode === 'stream') { streamDest = ctx.createMediaStreamDestination(); master.connect(streamDest); } else master.connect(ctx.destination);
+      const bpm = style === 'afro' ? 108 : (style === 'tech' ? 122 : 116), stepSec = 60 / bpm / 2; let step = 0;
+      const melodies = {
+        afro: [261.63, 0, 329.63, 392, 0, 329.63, 440, 392, 293.66, 0, 349.23, 440, 0, 392, 329.63, 0],
+        tech: [220, 220, 0, 329.63, 293.66, 0, 261.63, 0, 220, 0, 392, 329.63, 293.66, 261.63, 196, 0],
+        upbeat: [261.63, 329.63, 392, 523.25, 0, 392, 440, 392, 349.23, 392, 440, 523.25, 0, 440, 392, 329.63]
+      };
+      const kick = style === 'afro' ? [1,0,0,1,0,0,1,0,1,0,0,1,0,1,0,0] : [1,0,0,0,1,0,0,0,1,0,0,0,1,0,1,0];
+      function trigger() {
+        const now = ctx.currentTime, idx = step % 16;
+        if (kick[idx]) {
+          const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+          o.frequency.setValueAtTime(140, now); o.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+          g.gain.setValueAtTime(0.75, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          o.connect(g); g.connect(master); o.start(now); o.stop(now + 0.15);
+        }
+        const freq = (melodies[style] || melodies.afro)[idx];
+        if (freq) {
+          const o = ctx.createOscillator(), g = ctx.createGain(); o.type = style === 'tech' ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(freq, now); g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + stepSec * 1.4);
+          o.connect(g); g.connect(master); o.start(now); o.stop(now + stepSec * 1.5);
+        }
+        step++;
+      }
+      trigger(); const timer = setInterval(trigger, stepSec * 1000);
+      return { stream: streamDest ? streamDest.stream : null, stop() { clearInterval(timer); try { ctx.close(); } catch (_) {} } };
+    }
+
+    function toggleMusicPreview() {
+      const btn = document.getElementById('test-music-btn');
+      if (previewAudioEngine) { previewAudioEngine.stop(); previewAudioEngine = null; btn.textContent = '♪'; return; }
+      if (state.music === 'none') return;
+      previewAudioEngine = createBeatEngine(state.music, 'speakers');
+      if (previewAudioEngine) btn.textContent = '■';
+    }
+
+    const previewCanvas = document.getElementById('preview-canvas'), previewCtx = previewCanvas.getContext('2d');
+    const scrubber = document.getElementById('timeline-scrubber'), timeReadout = document.getElementById('time-readout');
+
+    function syncCanvasAspect() {
+      const dims = getAspectDimensions(720); previewCanvas.width = dims.w; previewCanvas.height = dims.h;
+      document.getElementById('aspect-badge').textContent = `${state.aspect} • ${Math.round(getTotalDuration())}s`;
+    }
+
+    function loop(now) {
+      const dt = (now - state.lastTick) / 1000; state.lastTick = now; const totalDur = getTotalDuration();
+      if (state.isPlaying && !state.isRecording) { state.progress = (state.progress + dt / totalDur) % 1; scrubber.value = Math.round(state.progress * 1000); }
+      renderFrame(previewCtx, previewCanvas.width, previewCanvas.height, state.progress);
+      timeReadout.textContent = `${Math.round(state.progress * totalDur)}s / ${Math.round(totalDur)}s`;
+      requestAnimationFrame(loop);
+    }
+
+    function pickSupportedMime() {
+      if (typeof MediaRecorder === 'undefined') return '';
+      for (const m of ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']) {
+        if (MediaRecorder.isTypeSupported(m)) return m;
+      }
+      return '';
+    }
+
+    async function exportVideo() {
+      if (state.isRecording) return;
+      const mimeType = pickSupportedMime();
+      if (!mimeType) { alert(state.lang === 'fr' ? 'Utilisez Chrome/Edge pour exporter la vidéo, ou cliquez sur Télécharger Image.' : 'Use Chrome/Edge to export video, or click Download Image.'); return; }
+      if (previewAudioEngine) toggleMusicPreview();
+      state.isRecording = true;
+      const btn = document.getElementById('export-video-btn'), wrap = document.getElementById('export-progress-wrap'), bar = document.getElementById('export-bar'), pctEl = document.getElementById('export-percent'), statusEl = document.getElementById('export-status-text');
+      btn.disabled = true; wrap.classList.remove('hidden'); statusEl.textContent = I18N[state.lang].rendering;
+
+      const dims = getAspectDimensions(state.aspect === '9:16' ? 1280 : 720);
+      const off = document.createElement('canvas'); off.width = dims.w; off.height = dims.h; const offCtx = off.getContext('2d');
+      const totalDurMs = getTotalDuration() * 1000, vStream = off.captureStream(30), tracks = [...vStream.getVideoTracks()];
+      let beat = null;
+      try { if (state.music !== 'none') { beat = createBeatEngine(state.music, 'stream'); if (beat && beat.stream) tracks.push(...beat.stream.getAudioTracks()); } } catch (_) {}
+
+      const chunks = []; let rec;
+      try { rec = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: 3000000 }); } catch (_) { rec = new MediaRecorder(vStream); }
+      rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+      const done = new Promise(res => { rec.onstop = res; });
+      rec.start(250); const t0 = performance.now();
+      await new Promise((resolve) => {
+        function step() {
+          const prog = Math.min(1, (performance.now() - t0) / totalDurMs);
+          renderFrame(offCtx, dims.w, dims.h, prog); state.progress = prog; scrubber.value = Math.round(prog * 1000);
+          renderFrame(previewCtx, previewCanvas.width, previewCanvas.height, prog);
+          const pct = Math.round(prog * 100); bar.style.width = pct + '%'; pctEl.textContent = pct + '%';
+          if (prog < 1) requestAnimationFrame(step); else resolve();
+        }
+        requestAnimationFrame(step);
+      });
+      rec.stop(); await done; if (beat) beat.stop();
+
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const slug = (state.mode === 'catalog' ? 'arrivals' : (state.single.name || 'product')).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
+      const url = URL.createObjectURL(new Blob(chunks, { type: mimeType.split(';')[0] }));
+      const a = document.createElement('a'); a.href = url; a.download = `promo-${slug}.${ext}`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      statusEl.textContent = I18N[state.lang].renderDone; state.isRecording = false; btn.disabled = false;
+      setTimeout(() => wrap.classList.add('hidden'), 3000);
+    }
+
+    function exportPoster() {
+      const dims = getAspectDimensions(state.aspect === '9:16' ? 1920 : 1080);
+      const c = document.createElement('canvas'); c.width = dims.w; c.height = dims.h;
+      renderFrame(c.getContext('2d'), dims.w, dims.h, state.mode === 'single' ? 0.65 : state.progress);
+      const slug = (state.mode === 'catalog' ? 'catalog' : (state.single.name || 'product')).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
+      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `poster-${slug}.png`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    function generateCaption() {
+      const fr = state.lang === 'fr', phone = state.shopPhone || '+225 07 00 00 00 00';
+      const tags = {
+        tiktok: fr ? '#tiktokshop #promo #bonplan #arrivage' : '#tiktokmademebuyit #onlineshop #promo #deals',
+        instagram: fr ? '#reels #shopping #nouvelarrivage #venteenligne' : '#reels #instashop #newarrivals #flashsale',
+        facebook: fr ? '#vente #boutiqueenligne #livraisonrapide' : '#forsale #onlineshop #fastdelivery'
+      }[state.captionPlatform];
+      let text = '';
+      if (state.mode === 'single') {
+        const p = state.single, disc = calcDiscount(p.price, p.oldPrice), feats = (p.features || []).filter(f => f.trim()).map(f => `✅ ${f}`).join('\n');
+        text = fr
+          ? `🔥 ${p.name} !\n${feats}\n💰 Prix : ${formatPrice(p.price)}${disc > 0 ? ` (-${disc}%)` : ''}\n🚚 ${state.shopDelivery}\n📲 Commandez sur WhatsApp : ${phone}\n\n${tags}`
+          : `🔥 ${p.name}!\n${feats}\n💰 Price: ${formatPrice(p.price)}${disc > 0 ? ` (-${disc}% OFF)` : ''}\n🚚 ${state.shopDelivery}\n📲 Order on WhatsApp: ${phone}\n\n${tags}`;
+      } else {
+        const list = state.catalog.items.map((it, i) => `#${i + 1} ${it.name} — ${formatPrice(it.price)}`).join('\n');
+        text = fr
+          ? `📦 ${state.catalog.headline}\n\n${list}\n\n👇 Commentez le numéro ou écrivez-nous sur WhatsApp : ${phone}\n\n${tags}`
+          : `📦 ${state.catalog.headline}\n\n${list}\n\n👇 Comment the item # or message us on WhatsApp: ${phone}\n\n${tags}`;
+      }
+      document.getElementById('caption-output').value = text;
+    }
+
+    async function copyCaption() {
+      const ta = document.getElementById('caption-output'), btn = document.getElementById('copy-caption-btn');
+      try { await navigator.clipboard.writeText(ta.value); } catch (_) { ta.select(); document.execCommand('copy'); }
+      btn.textContent = I18N[state.lang].copied; setTimeout(() => { btn.textContent = I18N[state.lang].copyCaption; }, 2000);
+    }
+
+    function renderThemeSwatches() {
+      const grid = document.getElementById('theme-grid'); grid.innerHTML = '';
+      Object.values(THEMES).forEach((t) => {
+        const btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'pill-btn' + (state.theme === t.id ? ' active' : '');
+        btn.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${t.swatch[0]} 50%,${t.swatch[1]} 50%)"></span><span>${state.lang === 'fr' ? t.nameFr : t.nameEn}</span>`;
+        btn.onclick = () => { state.theme = t.id; renderThemeSwatches(); };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSingleThumbs() {
+      const wrap = document.getElementById('single-thumbs'); wrap.innerHTML = '';
+      state.single.photos.forEach((img, idx) => {
+        const d = document.createElement('div'); d.className = 'thumb-box';
+        d.innerHTML = `<img src="${img.src}" alt="Photo ${idx + 1}" />`;
+        if (state.single.photos.length > 1) {
+          const del = document.createElement('button'); del.type = 'button'; del.className = 'thumb-del'; del.textContent = '×';
+          del.onclick = () => { state.single.photos.splice(idx, 1); renderSingleThumbs(); };
+          d.appendChild(del);
+        }
+        wrap.appendChild(d);
+      });
+    }
+
+    function renderCatalogItems() {
+      const list = document.getElementById('catalog-items-list'); list.innerHTML = '';
+      state.catalog.items.forEach((item, idx) => {
+        const row = document.createElement('div'); row.className = 'item-row';
+        const thumb = document.createElement('button'); thumb.type = 'button'; thumb.className = 'item-photo-btn';
+        thumb.innerHTML = `<img src="${item.img.src}" alt="Item ${idx + 1}" /><span class="item-photo-lbl">${I18N[state.lang].changePhoto}</span>`;
+        thumb.onclick = () => { state.pendingCatalogItemId = item.id; document.getElementById('catalog-item-file-input').click(); };
+        const nameIn = document.createElement('input'); nameIn.type = 'text'; nameIn.value = item.name; nameIn.className = 'field field-sm'; nameIn.style.flex = '1'; nameIn.style.minWidth = '130px';
+        nameIn.oninput = (e) => { item.name = e.target.value; generateCaption(); };
+        const priceIn = document.createElement('input'); priceIn.type = 'number'; priceIn.value = item.price; priceIn.className = 'field field-sm mono'; priceIn.style.width = '96px';
+        priceIn.oninput = (e) => { item.price = Number(e.target.value) || 0; generateCaption(); };
+        const del = document.createElement('button'); del.type = 'button'; del.className = 'item-del'; del.textContent = '×';
+        del.disabled = state.catalog.items.length <= 2; if (del.disabled) del.style.opacity = '0.4';
+        del.onclick = () => { state.catalog.items = state.catalog.items.filter(x => x.id !== item.id); renderCatalogItems(); syncCanvasAspect(); generateCaption(); };
+        row.append(thumb, nameIn, priceIn, del); list.appendChild(row);
+      });
+    }
+
+    function addBlankCatalogItem() {
+      if (state.catalog.items.length >= 6) return;
+      const pool = [DEMO_IMAGES.blender, DEMO_IMAGES.headphones, DEMO_IMAGES.drill, DEMO_IMAGES.powerbank], n = state.catalog.items.length;
+      state.catalog.items.push({ id: Date.now(), name: state.lang === 'fr' ? `Produit ${n + 1}` : `Product ${n + 1}`, price: state.currency === 'FCFA' ? 15000 : 25, oldPrice: 0, img: pool[n % pool.length] });
+      renderCatalogItems(); syncCanvasAspect(); generateCaption();
+    }
+
+    function loadDemoPreset(preset) {
+      const fr = state.lang === 'fr', isFcfa = state.currency === 'FCFA'; setMode('single');
+      if (preset === 'housewares') {
+        state.theme = 'housewares'; state.single = { name: fr ? 'Mixeur Pro 1200W' : 'Pro 1200W Multi-Blender', hook: fr ? 'Gagnez du temps en cuisine !' : 'Upgrade Your Kitchen Today!', badge: fr ? 'PROMO' : 'FLASH SALE', price: isFcfa ? 18500 : 29, oldPrice: isFcfa ? 25000 : 39, features: fr ? ['6 Lames en Acier', 'Pile la Glace Rapidement', 'Bol Solide 1.8L'] : ['6 Stainless Steel Blades', 'Crushes Ice in Seconds', '1.8L Strong Pitcher'], photos: [DEMO_IMAGES.blender] };
+      } else if (preset === 'electronics') {
+        state.theme = 'electronics'; state.single = { name: fr ? 'Casque Bluetooth ANC' : 'Wireless ANC Headphones', hook: fr ? 'Son Puissant Sans Bruit !' : 'Studio Sound Anywhere!', badge: fr ? 'NOUVEAU' : 'NEW ARRIVAL', price: isFcfa ? 14000 : 24, oldPrice: isFcfa ? 19500 : 34, features: fr ? ['Réduction de Bruit Active', '40h d’Autonomie Batterie', 'Bluetooth 5.3 + Micro'] : ['Active Noise Cancellation', '40-Hour Battery Life', 'Bluetooth 5.3 + Clear Mic'], photos: [DEMO_IMAGES.headphones] };
+      } else {
+        state.theme = 'tools'; state.single = { name: fr ? 'Perceuse Sans Fil 21V' : '21V Cordless Drill Kit', hook: fr ? 'L’Outil Indispensable !' : 'Every Home Needs This!', badge: fr ? 'STOCK LIMITÉ' : 'LIMITED STOCK', price: isFcfa ? 29000 : 49, oldPrice: isFcfa ? 36000 : 62, features: fr ? ['2 Batteries 21V Incluses', 'Perce Bois, Métal & Mur', 'Mallette + 24 Embouts'] : ['2x Rechargeable Batteries', 'Drills Wood & Metal', 'Carry Case + 24 Bits'], photos: [DEMO_IMAGES.drill] };
+      }
+      state.progress = 0; syncInputsFromState(); renderThemeSwatches(); renderSingleThumbs(); generateCaption();
+    }
+
+    function toggleAdvanced() {
+      const p = document.getElementById('advanced-panel'), open = p.classList.toggle('hidden') === false;
+      document.getElementById('advanced-chevron').textContent = open ? '▴' : '▾';
+    }
+
+    function setMode(mode) {
+      state.mode = mode; state.progress = 0;
+      document.getElementById('mode-single-btn').classList.toggle('active', mode === 'single');
+      document.getElementById('mode-catalog-btn').classList.toggle('active', mode === 'catalog');
+      document.getElementById('single-editor-section').classList.toggle('hidden', mode !== 'single');
+      document.getElementById('catalog-editor-section').classList.toggle('hidden', mode !== 'catalog');
+      syncCanvasAspect(); renderCatalogItems(); generateCaption();
+    }
+
+    function setLang(lang) {
+      state.lang = lang;
+      document.getElementById('lang-en-btn').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-fr-btn').classList.toggle('active', lang === 'fr');
+      const t = I18N[lang];
+      const map = { 'header-subtitle': t.subtitle, 'mode-single-btn': t.modeSingle, 'mode-catalog-btn': t.modeCatalog, 'lbl-step1': t.step1, 'lbl-step1-sub': t.step1Sub, 'lbl-upload-main': t.uploadMain, 'lbl-upload-hint': t.uploadHint, 'lbl-try-example': t.tryExample, 'lbl-step2': t.step2, 'lbl-prod-name': t.prodName, 'lbl-prod-price': t.prodPrice, 'lbl-shop-phone': t.shopPhone, 'lbl-shop-phone-cat': t.shopPhone, 'lbl-theme': t.theme, 'lbl-catalog-title': t.catalogTitle, 'lbl-catalog-sub': t.catalogSub, 'add-catalog-item-btn': t.addProduct, 'lbl-catalog-headline': t.catalogHeadline, 'lbl-more-options': t.moreOptions, 'lbl-shop-name': t.shopName, 'lbl-shop-delivery': t.shopDelivery, 'lbl-prod-old-price': t.prodOldPrice, 'lbl-prod-badge': t.prodBadge, 'lbl-prod-hook': t.prodHook, 'lbl-prod-features': t.prodFeatures, 'lbl-aspect': t.aspect, 'lbl-duration': t.duration, 'lbl-music': t.music, 'lbl-step3': t.step3, 'lbl-export-video': t.exportVideo, 'lbl-export-poster': t.exportPoster, 'lbl-captions-title': t.captionsTitle, 'copy-caption-btn': t.copyCaption };
+      Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.textContent = val; });
+      document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.textContent = t[k]; });
+      document.getElementById('play-label').textContent = state.isPlaying ? t.pause : t.play;
+      renderThemeSwatches(); renderCatalogItems(); generateCaption();
+    }
+
+    function setCaptionPlatform(platform) {
+      state.captionPlatform = platform;
+      ['tiktok', 'instagram', 'facebook'].forEach(p => document.getElementById(`cap-tab-${p}`).classList.toggle('active', p === platform));
+      generateCaption();
+    }
+
+    function togglePlay() {
+      state.isPlaying = !state.isPlaying; state.lastTick = performance.now();
+      document.getElementById('play-icon').textContent = state.isPlaying ? '⏸' : '▶';
+      document.getElementById('play-label').textContent = state.isPlaying ? I18N[state.lang].pause : I18N[state.lang].play;
+    }
+
+    function syncInputsFromState() {
+      document.getElementById('currency-select').value = state.currency;
+      document.getElementById('prod-name').value = state.single.name;
+      document.getElementById('prod-price').value = state.single.price;
+      document.getElementById('prod-old-price').value = state.single.oldPrice || '';
+      document.getElementById('prod-badge').value = state.single.badge;
+      document.getElementById('prod-hook').value = state.single.hook;
+      document.getElementById('prod-features').value = state.single.features.join('\n');
+      document.getElementById('catalog-headline').value = state.catalog.headline;
+      document.getElementById('shop-name').value = state.shopName;
+      document.getElementById('shop-phone').value = state.shopPhone;
+      document.getElementById('shop-phone-cat').value = state.shopPhone;
+      document.getElementById('shop-delivery').value = state.shopDelivery;
+    }
+
+    function handleSingleFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/')).slice(0, 5); if (!files.length) return;
+      const loaded = []; let done = 0;
+      files.forEach((file) => {
+        const r = new FileReader();
+        r.onload = (ev) => { const img = new Image(); img.onload = () => { loaded.push(img); done++; if (done === files.length) { state.single.photos = loaded; state.progress = 0; renderSingleThumbs(); } }; img.src = ev.target.result; };
+        r.readAsDataURL(file);
+      });
+    }
+
+    function bindEvents() {
+      const dz = document.getElementById('single-dropzone'), fi = document.getElementById('single-file-input');
+      dz.onclick = () => fi.click();
+      fi.onchange = (e) => { handleSingleFiles(e.target.files); fi.value = ''; };
+      dz.ondragover = (e) => { e.preventDefault(); dz.classList.add('drop-active'); };
+      dz.ondragleave = () => dz.classList.remove('drop-active');
+      dz.ondrop = (e) => { e.preventDefault(); dz.classList.remove('drop-active'); handleSingleFiles(e.dataTransfer.files); };
+
+      const catFi = document.getElementById('catalog-item-file-input');
+      catFi.onchange = (e) => {
+        const f = e.target.files && e.target.files[0]; if (!f || !state.pendingCatalogItemId) return;
+        const r = new FileReader();
+        r.onload = (ev) => { const img = new Image(); img.onload = () => { const target = state.catalog.items.find(x => x.id === state.pendingCatalogItemId); if (target) { target.img = img; renderCatalogItems(); } }; img.src = ev.target.result; };
+        r.readAsDataURL(f); catFi.value = '';
+      };
+
+      document.getElementById('currency-select').onchange = (e) => { state.currency = e.target.value; persistShop(); generateCaption(); };
+      document.getElementById('prod-name').oninput = (e) => { state.single.name = e.target.value; generateCaption(); };
+      document.getElementById('prod-price').oninput = (e) => { state.single.price = Number(e.target.value) || 0; generateCaption(); };
+      document.getElementById('prod-old-price').oninput = (e) => { state.single.oldPrice = Number(e.target.value) || 0; generateCaption(); };
+      document.getElementById('prod-badge').oninput = (e) => { state.single.badge = e.target.value; generateCaption(); };
+      document.getElementById('prod-hook').oninput = (e) => { state.single.hook = e.target.value; generateCaption(); };
+      document.getElementById('prod-features').oninput = (e) => { state.single.features = e.target.value.split('\n').slice(0, 3); generateCaption(); };
+      document.getElementById('catalog-headline').oninput = (e) => { state.catalog.headline = e.target.value; generateCaption(); };
+      document.getElementById('aspect-select').onchange = (e) => { state.aspect = e.target.value; syncCanvasAspect(); };
+      document.getElementById('duration-select').onchange = (e) => { state.duration = Number(e.target.value); syncCanvasAspect(); };
+      document.getElementById('music-select').onchange = (e) => { state.music = e.target.value; if (previewAudioEngine) { toggleMusicPreview(); if (state.music !== 'none') toggleMusicPreview(); } };
+
+      const syncPhone = (val) => { state.shopPhone = val; document.getElementById('shop-phone').value = val; document.getElementById('shop-phone-cat').value = val; persistShop(); generateCaption(); };
+      document.getElementById('shop-phone').oninput = (e) => syncPhone(e.target.value);
+      document.getElementById('shop-phone-cat').oninput = (e) => syncPhone(e.target.value);
+      document.getElementById('shop-name').oninput = (e) => { state.shopName = e.target.value; persistShop(); generateCaption(); };
+      document.getElementById('shop-delivery').oninput = (e) => { state.shopDelivery = e.target.value; persistShop(); generateCaption(); };
+
+      scrubber.oninput = (e) => { state.isPlaying = false; state.progress = Number(e.target.value) / 1000; document.getElementById('play-icon').textContent = '▶'; document.getElementById('play-label').textContent = I18N[state.lang].play; };
+    }
+
+    function buildStandaloneHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const head = clone.querySelector('head');
+      if (head) {
+        Array.from(head.children).forEach((el) => {
+          const keep = el.tagName === 'META' || el.tagName === 'TITLE' || el.id === 'app-styles';
+          if (!keep) el.remove();
+        });
+      }
+      const banner = clone.querySelector('#download-app-banner');
+      if (banner) banner.remove();
+      const prog = clone.querySelector('#export-progress-wrap');
+      if (prog) prog.classList.add('hidden');
+      return '<!DOCTYPE html>\n' + clone.outerHTML;
+    }
+
+    function downloadAppHtml() {
+      const html = buildStandaloneHtml();
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'promoreel-studio.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+      const btnLbl = document.getElementById('lbl-dl-btn');
+      if (btnLbl) {
+        const prev = btnLbl.textContent;
+        btnLbl.textContent = state.lang === 'fr' ? '✓ Téléchargement lancé' : '✓ Download started';
+        setTimeout(() => { btnLbl.textContent = prev; }, 2500);
+      }
+    }
+
+    async function copyAppHtml() {
+      const html = buildStandaloneHtml();
+      const box = document.getElementById('copy-fallback-box');
+      const ta = document.getElementById('copy-fallback-ta');
+      const msg = document.getElementById('copy-fallback-msg');
+      const btnLbl = document.getElementById('lbl-copy-app-btn');
+
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(html);
+        copied = true;
+      } catch (_) {}
+
+      box.classList.remove('hidden');
+      ta.value = html;
+      ta.focus();
+      ta.select();
+      if (!copied) {
+        try { copied = document.execCommand('copy'); } catch (_) {}
+      }
+
+      if (copied) {
+        btnLbl.textContent = state.lang === 'fr' ? '✓ Code copié !' : '✓ Code Copied!';
+        msg.innerHTML = state.lang === 'fr'
+          ? '✓ Copié ! Ouvrez <strong>Bloc-notes</strong> → faites <strong>Ctrl+V</strong> → <strong>Enregistrer sous</strong> → tapez <code>promoreel-studio.html</code> (Type : Tous les fichiers).'
+          : '✓ Copied! Open <strong>Notepad</strong> → press <strong>Ctrl+V</strong> → <strong>File → Save As</strong> → name it <code>promoreel-studio.html</code> (Save as type: All Files).';
+      } else {
+        msg.innerHTML = state.lang === 'fr'
+          ? 'Le texte ci-dessous est sélectionné : faites <strong>Ctrl+C</strong>, puis collez dans <strong>Bloc-notes</strong> et enregistrez en <code>promoreel-studio.html</code>.'
+          : 'The code below is selected: press <strong>Ctrl+C</strong>, then paste into <strong>Notepad</strong> and save as <code>promoreel-studio.html</code>.';
+      }
+      setTimeout(() => {
+        btnLbl.textContent = state.lang === 'fr' ? 'Copier le code (PC)' : 'Copy Code for PC';
+      }, 3000);
+    }
+
+    if (location.protocol === 'file:') {
+      const b = document.getElementById('download-app-banner');
+      if (b) b.classList.add('hidden');
+    }
+
+    syncInputsFromState(); bindEvents(); setMode('single'); setLang('en'); setCaptionPlatform('tiktok'); renderSingleThumbs(); syncCanvasAspect(); requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
