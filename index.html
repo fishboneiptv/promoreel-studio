@@ -343,12 +343,12 @@
             </div>
           </div>
 
-          <!-- Step 2 -->
+          <!-- Step 2: All Product Details Directly Visible -->
           <div class="card">
             <div class="step-head">
               <div class="step-title">
                 <span class="step-num">2</span>
-                <h2 id="lbl-step2">Type Name, Price & WhatsApp</h2>
+                <h2 id="lbl-step2">Product Details & Price</h2>
               </div>
             </div>
 
@@ -360,13 +360,29 @@
 
               <div class="two-col">
                 <div>
-                  <label for="prod-price" id="lbl-prod-price" class="lbl">Price</label>
+                  <label for="prod-price" id="lbl-prod-price" class="lbl">Sale Price</label>
                   <input id="prod-price" type="number" min="0" step="any" class="field mono" />
                 </div>
                 <div>
-                  <label for="shop-phone" id="lbl-shop-phone" class="lbl">Your WhatsApp Number</label>
-                  <input id="shop-phone" type="text" class="field mono" />
+                  <label for="prod-old-price" id="lbl-prod-old-price" class="lbl">Old Price (optional, shows % off)</label>
+                  <input id="prod-old-price" type="number" min="0" step="any" placeholder="0" class="field mono" />
                 </div>
+              </div>
+
+              <div class="two-col">
+                <div>
+                  <label for="prod-hook" id="lbl-prod-hook" class="lbl">Top Headline</label>
+                  <input id="prod-hook" type="text" class="field field-sm" />
+                </div>
+                <div>
+                  <label for="prod-badge" id="lbl-prod-badge" class="lbl">Promo Tag</label>
+                  <input id="prod-badge" type="text" class="field field-sm" />
+                </div>
+              </div>
+
+              <div>
+                <label for="prod-features" id="lbl-prod-features" class="lbl">Product Details / Highlights (1 per line, up to 3)</label>
+                <textarea id="prod-features" rows="3" class="field field-sm" style="resize:none;"></textarea>
               </div>
             </div>
           </div>
@@ -385,80 +401,68 @@
           <div id="catalog-items-list" class="stack"></div>
           <div class="two-col" style="padding-top:10px;border-top:1px solid #e5e7eb;">
             <div>
-              <label for="catalog-headline" id="lbl-catalog-headline" class="lbl">Video Title</label>
-              <input id="catalog-headline" type="text" class="field" />
+              <label for="catalog-headline" id="lbl-catalog-headline" class="lbl">Video Intro Title</label>
+              <input id="catalog-headline" type="text" class="field field-sm" />
             </div>
             <div>
-              <label for="shop-phone-cat" id="lbl-shop-phone-cat" class="lbl">Your WhatsApp Number</label>
-              <input id="shop-phone-cat" type="text" class="field mono" />
+              <label for="catalog-cta" id="lbl-catalog-cta" class="lbl">Ending Call-to-Action</label>
+              <input id="catalog-cta" type="text" class="field field-sm" />
             </div>
           </div>
         </div>
 
-        <!-- Optional More Options -->
-        <div class="adv-box">
-          <button id="advanced-toggle-btn" type="button" class="adv-toggle" onclick="toggleAdvanced()">
-            <span id="lbl-more-options">More Options (Discount, Shop Name, Format, Music)</span>
-            <span id="advanced-chevron">▾</span>
-          </button>
-          <div id="advanced-panel" class="adv-body hidden">
-            <div class="two-col">
-              <div>
-                <label for="shop-name" id="lbl-shop-name" class="lbl">Shop Name</label>
-                <input id="shop-name" type="text" class="field field-sm" />
-              </div>
-              <div>
-                <label for="shop-delivery" id="lbl-shop-delivery" class="lbl">Delivery Note</label>
-                <input id="shop-delivery" type="text" class="field field-sm" />
-              </div>
-              <div>
-                <label for="prod-old-price" id="lbl-prod-old-price" class="lbl">Old Price (shows % off)</label>
-                <input id="prod-old-price" type="number" min="0" step="any" class="field field-sm mono" />
-              </div>
-              <div>
-                <label for="prod-badge" id="lbl-prod-badge" class="lbl">Promo Tag</label>
-                <input id="prod-badge" type="text" class="field field-sm" />
-              </div>
+        <!-- Shop Contact & Video Settings (Always Visible — No Hidden Drawer!) -->
+        <div class="card stack">
+          <div class="step-head" style="margin-bottom:0;">
+            <div class="step-title">
+              <span style="font-size:15px;">🏪</span>
+              <h2 id="lbl-shop-settings" style="margin:0;font-size:14px;font-weight:700;">Shop Contact & Video Settings</h2>
             </div>
+            <span id="lbl-autosaved" class="muted">Auto-saved</span>
+          </div>
 
+          <div class="three-col">
             <div>
-              <label for="prod-hook" id="lbl-prod-hook" class="lbl">Top Headline</label>
-              <input id="prod-hook" type="text" class="field field-sm" />
+              <label for="shop-name" id="lbl-shop-name" class="lbl">Shop Name</label>
+              <input id="shop-name" type="text" class="field field-sm" />
             </div>
-
             <div>
-              <label for="prod-features" id="lbl-prod-features" class="lbl">3 Short Highlights (1 per line)</label>
-              <textarea id="prod-features" rows="3" class="field field-sm" style="resize:none;"></textarea>
+              <label for="shop-phone" id="lbl-shop-phone" class="lbl">WhatsApp Number</label>
+              <input id="shop-phone" type="text" class="field field-sm mono" />
             </div>
+            <div>
+              <label for="shop-delivery" id="lbl-shop-delivery" class="lbl">Delivery Note</label>
+              <input id="shop-delivery" type="text" class="field field-sm" />
+            </div>
+          </div>
 
-            <div class="three-col">
-              <div>
-                <label for="aspect-select" id="lbl-aspect" class="lbl">Video Size</label>
-                <select id="aspect-select" class="field field-sm">
-                  <option value="9:16">9:16 TikTok / Reels</option>
-                  <option value="4:5">4:5 IG / FB Feed</option>
-                  <option value="1:1">1:1 Square</option>
+          <div class="three-col" style="padding-top:8px;border-top:1px solid #e5e7eb;">
+            <div>
+              <label for="aspect-select" id="lbl-aspect" class="lbl">Video Size</label>
+              <select id="aspect-select" class="field field-sm">
+                <option value="9:16">9:16 TikTok / Reels</option>
+                <option value="4:5">4:5 IG / FB Feed</option>
+                <option value="1:1">1:1 Square</option>
+              </select>
+            </div>
+            <div>
+              <label for="duration-select" id="lbl-duration" class="lbl">Length</label>
+              <select id="duration-select" class="field field-sm">
+                <option value="9">9 sec</option>
+                <option value="12" selected>12 sec</option>
+                <option value="15">15 sec</option>
+              </select>
+            </div>
+            <div>
+              <label for="music-select" id="lbl-music" class="lbl">Music Beat</label>
+              <div style="display:flex;gap:4px;">
+                <select id="music-select" class="field field-sm" style="flex:1;min-width:0;">
+                  <option value="afro">Afro-Pop</option>
+                  <option value="tech">Tech Beat</option>
+                  <option value="upbeat">Upbeat</option>
+                  <option value="none">No Music</option>
                 </select>
-              </div>
-              <div>
-                <label for="duration-select" id="lbl-duration" class="lbl">Length</label>
-                <select id="duration-select" class="field field-sm">
-                  <option value="9">9 sec</option>
-                  <option value="12" selected>12 sec</option>
-                  <option value="15">15 sec</option>
-                </select>
-              </div>
-              <div>
-                <label for="music-select" id="lbl-music" class="lbl">Music Beat</label>
-                <div style="display:flex;gap:4px;">
-                  <select id="music-select" class="field field-sm" style="flex:1;min-width:0;">
-                    <option value="afro">Afro-Pop</option>
-                    <option value="tech">Tech Beat</option>
-                    <option value="upbeat">Upbeat</option>
-                    <option value="none">No Music</option>
-                  </select>
-                  <button id="test-music-btn" type="button" onclick="toggleMusicPreview()" class="pill-btn" style="padding:0 10px;">♪</button>
-                </div>
+                <button id="test-music-btn" type="button" onclick="toggleMusicPreview()" class="pill-btn" style="padding:0 10px;">♪</button>
               </div>
             </div>
           </div>
@@ -629,13 +633,13 @@
         step1: 'Add Your Product Photo', step1Sub: '1 to 5 photos',
         uploadMain: 'Click or tap here to pick product photos', uploadHint: 'JPG or PNG from your phone or computer',
         tryExample: 'Try example:', catHousewares: 'Housewares', catElectronics: 'Electronics', catTools: 'Tools',
-        step2: 'Type Name, Price & WhatsApp', prodName: 'Product Name', prodPrice: 'Price', shopPhone: 'Your WhatsApp Number',
+        step2: 'Product Details & Price', prodName: 'Product Name', prodPrice: 'Sale Price', shopPhone: 'WhatsApp Number',
         theme: 'Color Palette:', catalogTitle: 'Add Products (2 to 6 items)',
         catalogSub: 'Tap any photo to replace it, type the name and price, then download one video showing all products!',
-        addProduct: '+ Add Product', catalogHeadline: 'Video Title',
-        moreOptions: 'More Options (Discount, Shop Name, Format, Music)',
-        shopName: 'Shop Name', shopDelivery: 'Delivery Note', prodOldPrice: 'Old Price (shows % off)',
-        prodBadge: 'Promo Tag', prodHook: 'Top Headline', prodFeatures: '3 Short Highlights (1 per line)',
+        addProduct: '+ Add Product', catalogHeadline: 'Video Intro Title', catalogCta: 'Ending Call-to-Action',
+        shopSettings: 'Shop Contact & Video Settings', autosaved: 'Auto-saved',
+        shopName: 'Shop Name', shopDelivery: 'Delivery Note', prodOldPrice: 'Old Price (optional, shows % off)',
+        prodBadge: 'Promo Tag', prodHook: 'Top Headline', prodFeatures: 'Product Details / Highlights (1 per line, up to 3)',
         aspect: 'Video Size', duration: 'Length', music: 'Music Beat',
         step3: 'Download & Publish', play: 'Play', pause: 'Pause',
         exportVideo: 'Download Video', exportPoster: 'Download Image',
@@ -668,13 +672,13 @@
         step1: 'Ajoutez la Photo du Produit', step1Sub: '1 à 5 photos',
         uploadMain: 'Cliquez ici pour choisir vos photos produits', uploadHint: 'JPG ou PNG depuis votre téléphone ou PC',
         tryExample: 'Exemples :', catHousewares: 'Ménager', catElectronics: 'Électronique', catTools: 'Outils',
-        step2: 'Nom, Prix & Numéro WhatsApp', prodName: 'Nom du Produit', prodPrice: 'Prix', shopPhone: 'Votre Numéro WhatsApp',
+        step2: 'Détails & Prix du Produit', prodName: 'Nom du Produit', prodPrice: 'Prix de Vente', shopPhone: 'Numéro WhatsApp',
         theme: 'Couleurs :', catalogTitle: 'Ajoutez vos Produits (2 à 6 articles)',
         catalogSub: 'Cliquez sur une photo pour la changer, entrez le nom et le prix, puis téléchargez la vidéo !',
-        addProduct: '+ Ajouter Produit', catalogHeadline: 'Titre de la Vidéo',
-        moreOptions: 'Plus d’options (Promo %, Nom Boutique, Format, Musique)',
-        shopName: 'Nom de la Boutique', shopDelivery: 'Info Livraison', prodOldPrice: 'Ancien Prix (affiche -%)',
-        prodBadge: 'Badge Promo', prodHook: 'Phrase d’Accroche', prodFeatures: '3 Points Forts (1 par ligne)',
+        addProduct: '+ Ajouter Produit', catalogHeadline: 'Titre d’Intro Vidéo', catalogCta: 'Message de Fin',
+        shopSettings: 'Boutique, WhatsApp & Format Vidéo', autosaved: 'Auto-enregistré',
+        shopName: 'Nom de la Boutique', shopDelivery: 'Info Livraison', prodOldPrice: 'Ancien Prix (optionnel, -%)',
+        prodBadge: 'Badge Promo', prodHook: 'Phrase d’Accroche', prodFeatures: 'Détails / Points Forts du Produit (1 par ligne, max 3)',
         aspect: 'Format Vidéo', duration: 'Durée', music: 'Musique',
         step3: 'Télécharger & Publier', play: 'Lire', pause: 'Pause',
         exportVideo: 'Télécharger Vidéo', exportPoster: 'Télécharger Image',
@@ -2055,11 +2059,6 @@
       state.progress = 0; syncInputsFromState(); renderVideoModels(); renderThemeSwatches(); renderSingleThumbs(); generateCaption();
     }
 
-    function toggleAdvanced() {
-      const p = document.getElementById('advanced-panel'), open = p.classList.toggle('hidden') === false;
-      document.getElementById('advanced-chevron').textContent = open ? '▴' : '▾';
-    }
-
     function setMode(mode) {
       state.mode = mode; state.progress = 0;
       document.getElementById('mode-single-btn').classList.toggle('active', mode === 'single');
@@ -2079,9 +2078,11 @@
         'lbl-models-title': t.modelsTitle, 'lbl-surprise': t.surprise, 'lbl-step1': t.step1, 'lbl-step1-sub': t.step1Sub,
         'lbl-upload-main': t.uploadMain, 'lbl-upload-hint': t.uploadHint, 'lbl-try-example': t.tryExample,
         'lbl-step2': t.step2, 'lbl-prod-name': t.prodName, 'lbl-prod-price': t.prodPrice, 'lbl-shop-phone': t.shopPhone,
-        'lbl-shop-phone-cat': t.shopPhone, 'lbl-theme': t.theme, 'lbl-catalog-title': t.catalogTitle,
-        'lbl-catalog-sub': t.catalogSub, 'add-catalog-item-btn': t.addProduct, 'lbl-catalog-headline': t.catalogHeadline,
-        'lbl-more-options': t.moreOptions, 'lbl-shop-name': t.shopName, 'lbl-shop-delivery': t.shopDelivery,
+        'lbl-theme': t.theme, 'lbl-catalog-title': t.catalogTitle,
+        'lbl-catalog-sub': t.catalogSub, 'add-catalog-item-btn': t.addProduct,
+        'lbl-catalog-headline': t.catalogHeadline, 'lbl-catalog-cta': t.catalogCta,
+        'lbl-shop-settings': t.shopSettings, 'lbl-autosaved': t.autosaved,
+        'lbl-shop-name': t.shopName, 'lbl-shop-delivery': t.shopDelivery,
         'lbl-prod-old-price': t.prodOldPrice, 'lbl-prod-badge': t.prodBadge, 'lbl-prod-hook': t.prodHook,
         'lbl-prod-features': t.prodFeatures, 'lbl-aspect': t.aspect, 'lbl-duration': t.duration, 'lbl-music': t.music,
         'lbl-step3': t.step3, 'lbl-export-video': t.exportVideo, 'lbl-export-poster': t.exportPoster,
@@ -2129,9 +2130,9 @@
       document.getElementById('prod-hook').value = state.single.hook;
       document.getElementById('prod-features').value = state.single.features.join('\n');
       document.getElementById('catalog-headline').value = state.catalog.headline;
+      document.getElementById('catalog-cta').value = state.catalog.cta;
       document.getElementById('shop-name').value = state.shopName;
       document.getElementById('shop-phone').value = state.shopPhone;
-      document.getElementById('shop-phone-cat').value = state.shopPhone;
       document.getElementById('shop-delivery').value = state.shopDelivery;
       document.getElementById('webhook-url').value = state.webhookUrl;
       document.getElementById('webhook-secret').value = state.webhookSecret;
@@ -2172,13 +2173,12 @@
       document.getElementById('prod-hook').oninput = (e) => { state.single.hook = e.target.value; generateCaption(); };
       document.getElementById('prod-features').oninput = (e) => { state.single.features = e.target.value.split('\n').slice(0, 3); generateCaption(); };
       document.getElementById('catalog-headline').oninput = (e) => { state.catalog.headline = e.target.value; generateCaption(); };
+      document.getElementById('catalog-cta').oninput = (e) => { state.catalog.cta = e.target.value; generateCaption(); };
       document.getElementById('aspect-select').onchange = (e) => { state.aspect = e.target.value; invalidateVideoCache(); syncCanvasAspect(); };
       document.getElementById('duration-select').onchange = (e) => { state.duration = Number(e.target.value); invalidateVideoCache(); syncCanvasAspect(); };
       document.getElementById('music-select').onchange = (e) => { state.music = e.target.value; invalidateVideoCache(); if (previewAudioEngine) { toggleMusicPreview(); if (state.music !== 'none') toggleMusicPreview(); } };
 
-      const syncPhone = (val) => { state.shopPhone = val; document.getElementById('shop-phone').value = val; document.getElementById('shop-phone-cat').value = val; persistShop(); generateCaption(); };
-      document.getElementById('shop-phone').oninput = (e) => syncPhone(e.target.value);
-      document.getElementById('shop-phone-cat').oninput = (e) => syncPhone(e.target.value);
+      document.getElementById('shop-phone').oninput = (e) => { state.shopPhone = e.target.value; persistShop(); generateCaption(); };
       document.getElementById('shop-name').oninput = (e) => { state.shopName = e.target.value; persistShop(); generateCaption(); };
       document.getElementById('shop-delivery').oninput = (e) => { state.shopDelivery = e.target.value; persistShop(); generateCaption(); };
 
