@@ -169,6 +169,51 @@
     .item-photo-lbl { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.72); color: #fff; font-size: 11px; text-align: center; padding: 1px 0; }
     .item-del { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #d1d5db; background: transparent; color: #6b7280; font-size: 16px; cursor: pointer; flex-shrink: 0; }
     .hidden { display: none !important; }
+
+    /* Auto-Publish Hub */
+    .pub-card { border-color: rgba(37,99,235,0.35); }
+    .status-pill {
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid #d1d5db; background: #f3f4f6; color: #6b7280;
+    }
+    .status-pill.connected { border-color: #16a34a; background: rgba(22,163,74,0.12); color: #15803d; }
+    .plat-toggle {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 9px;
+      border: 1px solid #d1d5db; background: #f9fafb; font-size: 12px; font-weight: 600; cursor: pointer; user-select: none;
+    }
+    .plat-toggle.active { border-color: #2563eb; background: rgba(37,99,235,0.10); color: #2563eb; }
+    .btn-publish {
+      width: 100%; border: none; border-radius: 11px;
+      background: linear-gradient(135deg, #2563eb, #0d9488); color: #fff;
+      padding: 12px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      transition: opacity 0.15s;
+    }
+    .btn-publish:hover { opacity: 0.94; }
+    .btn-publish:disabled { opacity: 0.55; cursor: wait; }
+    .quick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .quick-btn {
+      border: 1px solid #d1d5db; background: #f9fafb; color: inherit; border-radius: 9px;
+      padding: 8px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 2px; transition: 0.15s;
+    }
+    .quick-btn:hover { border-color: #2563eb; transform: translateY(-1px); }
+    .quick-btn small { font-size: 10px; font-weight: 500; color: #6b7280; }
+    .pub-notice {
+      font-size: 12px; padding: 9px 11px; border-radius: 9px; border: 1px solid #d1d5db;
+      background: #f9fafb; line-height: 1.4;
+    }
+    .pub-notice.ok { border-color: #16a34a; background: rgba(22,163,74,0.10); }
+    .pub-notice.err { border-color: #dc2626; background: rgba(220,38,38,0.10); }
+    .guide-ol { margin: 6px 0 0; padding-left: 18px; font-size: 12px; color: #6b7280; display: flex; flex-direction: column; gap: 4px; }
+    .hist-item { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; padding: 5px 8px; border-radius: 7px; border: 1px solid #e5e7eb; }
+    @media (prefers-color-scheme: dark) {
+      .status-pill { background: #101318; border-color: #2a2f3a; color: #9ca3af; }
+      .status-pill.connected { color: #4ade80; border-color: #15803d; }
+      .plat-toggle, .quick-btn, .pub-notice { background: #101318 !important; border-color: #2a2f3a !important; color: #f3f4f6 !important; }
+      .plat-toggle.active { border-color: #3b82f6 !important; color: #60a5fa !important; }
+      .hist-item { border-color: #2a2f3a !important; }
+    }
   </style>
 </head>
 <body>
@@ -417,6 +462,102 @@
           </div>
         </div>
 
+        <!-- SOCIAL AUTO-PUBLISH HUB -->
+        <div class="card pub-card stack">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span style="font-size:16px;">🚀</span>
+              <h2 id="lbl-autopub-title" style="margin:0;font-size:14px;font-weight:700;">Auto-Publish to Social Accounts</h2>
+            </div>
+            <span id="webhook-status-pill" class="status-pill">Not connected</span>
+          </div>
+
+          <!-- Target Platforms -->
+          <div class="controls-row">
+            <button id="plat-tiktok" type="button" class="plat-toggle active" onclick="toggleTargetPlatform('tiktok')">✓ TikTok</button>
+            <button id="plat-instagram" type="button" class="plat-toggle active" onclick="toggleTargetPlatform('instagram')">✓ Instagram</button>
+            <button id="plat-facebook" type="button" class="plat-toggle active" onclick="toggleTargetPlatform('facebook')">✓ Facebook</button>
+          </div>
+
+          <!-- Primary Auto-Publish Button -->
+          <button id="autopub-btn" type="button" onclick="autoPublishToWebhook()" class="btn-publish">
+            <span>🚀</span><span id="lbl-autopub-btn">Auto-Publish to Selected Accounts</span>
+          </button>
+
+          <!-- Live Feedback Banner -->
+          <div id="publish-notice" class="pub-notice hidden"></div>
+
+          <!-- 1-Click Quick Publish (Works right now with zero setup!) -->
+          <div style="border-top:1px solid #e5e7eb;padding-top:10px;" class="stack">
+            <span id="lbl-quickpub-title" class="muted" style="font-weight:700;">1-Click Quick Publish (Downloads video, copies text & opens uploader):</span>
+            <div class="quick-grid">
+              <button id="qpub-tiktok" type="button" class="quick-btn" onclick="quickPublish('tiktok')">
+                <span>🎵 TikTok</span>
+                <small id="lbl-qpub-tt">Studio Upload</small>
+              </button>
+              <button id="qpub-meta" type="button" class="quick-btn" onclick="quickPublish('meta')">
+                <span>📘 FB + IG</span>
+                <small id="lbl-qpub-meta">Meta Reels</small>
+              </button>
+              <button id="qpub-whatsapp" type="button" class="quick-btn" onclick="quickPublish('whatsapp')">
+                <span>💬 WhatsApp</span>
+                <small id="lbl-qpub-wa">Share Post</small>
+              </button>
+            </div>
+            <button id="native-share-btn" type="button" onclick="nativeShareVideo()" class="btn-sec hidden" style="padding:8px 12px;font-size:12px;">
+              <span>📱</span><span id="lbl-native-share">Share Directly via Phone Apps</span>
+            </button>
+          </div>
+
+          <!-- Collapsible Webhook Connection Drawer (Make.com / Zapier / n8n) -->
+          <div class="adv-box" style="border-radius:10px;">
+            <button id="webhook-toggle-btn" type="button" class="adv-toggle" style="padding:10px 12px;" onclick="toggleWebhookSetup()">
+              <span id="lbl-webhook-setup">⚙️ Connect Social Accounts (Make.com / Zapier Webhook)</span>
+              <span id="webhook-chevron">▾</span>
+            </button>
+            <div id="webhook-panel" class="adv-body hidden" style="padding:10px 12px 12px;">
+              <div>
+                <label for="webhook-url" id="lbl-webhook-url" class="lbl">Webhook URL (Make.com, Zapier, or n8n)</label>
+                <input id="webhook-url" type="url" placeholder="https://hook.eu2.make.com/..." class="field field-sm mono" />
+              </div>
+
+              <div class="two-col">
+                <div>
+                  <label for="webhook-format" id="lbl-webhook-format" class="lbl">Send Mode</label>
+                  <select id="webhook-format" class="field field-sm">
+                    <option value="multipart">Video File + Poster + Captions (Make.com)</option>
+                    <option value="json">JSON + Poster Base64 (Zapier / n8n)</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="webhook-secret" id="lbl-webhook-secret" class="lbl">Optional Secret Key</label>
+                  <input id="webhook-secret" type="password" placeholder="Optional" class="field field-sm mono" />
+                </div>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                <button id="test-webhook-btn" type="button" onclick="testWebhookConnection()" class="pill-btn">🧪 <span id="lbl-test-webhook">Test Connection</span></button>
+                <a href="https://www.make.com/en/register" target="_blank" rel="noopener" class="muted" style="text-decoration:underline;">Free Make.com account ↗</a>
+              </div>
+
+              <div style="border-top:1px solid #e5e7eb;padding-top:8px;">
+                <strong id="lbl-guide-title" style="font-size:12px;">3-Minute Setup (Connect FB, IG & TikTok once):</strong>
+                <ol id="webhook-guide-list" class="guide-ol">
+                  <li>On <strong>Make.com</strong> (free), create a Scenario → add <strong>Webhooks → Custom webhook</strong> → copy its URL and paste it above.</li>
+                  <li>Add <strong>Facebook Pages</strong> (Upload Video), <strong>Instagram for Business</strong> (Create Reel), and <strong>TikTok</strong> (Upload Video) modules.</li>
+                  <li>Map <code>video</code> + <code>caption_facebook</code> / <code>caption_instagram</code> / <code>caption_tiktok</code>, turn the Scenario <strong>ON</strong>, and click <strong>Auto-Publish</strong> here anytime!</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Publish Log -->
+          <div id="publish-history-wrap" class="hidden stack" style="gap:6px;">
+            <span id="lbl-pub-history" class="muted" style="font-weight:700;">Recent Publishes:</span>
+            <div id="publish-history-list" class="stack" style="gap:4px;"></div>
+          </div>
+        </div>
+
         <div class="card stack">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
             <h2 id="lbl-captions-title" style="margin:0;font-size:14px;font-weight:700;">Post Text (Ready to Paste)</h2>
@@ -438,7 +579,7 @@
   <script>
     const I18N = {
       en: {
-        subtitle: 'Pick a video model → Add photo & price → Download & post',
+        subtitle: 'Pick a video model → Add photo & price → Auto-Publish & post',
         modeSingle: '1 Product', modeCatalog: 'Multi-Products',
         modelsTitle: 'Choose Video Model', surprise: 'Surprise Me',
         step1: 'Add Your Product Photo', step1Sub: '1 to 5 photos',
@@ -454,6 +595,19 @@
         aspect: 'Video Size', duration: 'Length', music: 'Music Beat',
         step3: 'Download & Publish', play: 'Play', pause: 'Pause',
         exportVideo: 'Download Video', exportPoster: 'Download Image',
+        autopubTitle: 'Auto-Publish to Social Accounts',
+        autopubBtn: 'Auto-Publish to Selected Accounts',
+        autopubSending: 'Recording & sending to your social accounts...',
+        connected: '● Connected', notConnected: 'Setup needed',
+        quickpubTitle: '1-Click Quick Publish (Downloads video, copies text & opens uploader):',
+        qpubTt: 'Studio Upload', qpubMeta: 'Meta Reels', qpubWa: 'Share Post',
+        nativeShare: 'Share Directly via Phone Apps',
+        webhookSetup: '⚙️ Connect Social Accounts (Make.com / Zapier Webhook)',
+        webhookUrl: 'Webhook URL (Make.com, Zapier, or n8n)',
+        webhookFormat: 'Send Mode', webhookSecret: 'Optional Secret Key',
+        testWebhook: 'Test Connection',
+        guideTitle: '3-Minute Setup (Connect FB, IG & TikTok once):',
+        pubHistory: 'Recent Publishes:',
         captionsTitle: 'Post Text (Ready to Paste)', copyCaption: 'Copy Post Text',
         copied: '✓ Copied! Paste it on TikTok, Instagram or Facebook',
         rendering: 'Recording creative video...', renderDone: 'Video downloaded!',
@@ -461,7 +615,7 @@
         changePhoto: 'Photo', ticker: '🔥 FLASH OFFER • FAST DELIVERY • ORDER NOW ON WHATSAPP • LIMITED STOCK • '
       },
       fr: {
-        subtitle: 'Choisissez un modèle vidéo → Photo & prix → Télécharger & publier',
+        subtitle: 'Choisissez un modèle vidéo → Photo & prix → Publiez automatiquement',
         modeSingle: '1 Produit', modeCatalog: 'Multi-Produits',
         modelsTitle: 'Choisir le Modèle de Vidéo', surprise: 'Surprise',
         step1: 'Ajoutez la Photo du Produit', step1Sub: '1 à 5 photos',
@@ -477,6 +631,19 @@
         aspect: 'Format Vidéo', duration: 'Durée', music: 'Musique',
         step3: 'Télécharger & Publier', play: 'Lire', pause: 'Pause',
         exportVideo: 'Télécharger Vidéo', exportPoster: 'Télécharger Image',
+        autopubTitle: 'Publication Automatique sur vos Réseaux',
+        autopubBtn: 'Publier Automatiquement sur les Réseaux',
+        autopubSending: 'Enregistrement et envoi vers vos réseaux...',
+        connected: '● Connecté', notConnected: 'À configurer',
+        quickpubTitle: 'Publication Rapide en 1 Clic (Télécharge vidéo, copie le texte et ouvre le site) :',
+        qpubTt: 'TikTok Studio', qpubMeta: 'Meta Reels', qpubWa: 'Partager',
+        nativeShare: 'Partager Directement via Téléphone',
+        webhookSetup: '⚙️ Connecter vos Réseaux (Webhook Make.com / Zapier)',
+        webhookUrl: 'URL du Webhook (Make.com, Zapier ou n8n)',
+        webhookFormat: 'Format d’Envoi', webhookSecret: 'Clé Secrète (optionnel)',
+        testWebhook: 'Tester la Connexion',
+        guideTitle: 'Configuration en 3 minutes (Connectez FB, IG & TikTok 1 seule fois) :',
+        pubHistory: 'Publications Récentes :',
         captionsTitle: 'Texte d’Annonce (Prêt à Coller)', copyCaption: 'Copier le Texte',
         copied: '✓ Copié ! Collez sur TikTok, Instagram ou Facebook',
         rendering: 'Enregistrement de la vidéo...', renderDone: 'Vidéo téléchargée !',
@@ -605,7 +772,13 @@
     const STORAGE_KEY = 'promoreel_studio_shop_v1';
     function loadSavedShop() {
       try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (_) {}
-      return { shopName: 'My Online Shop', shopPhone: '+225 07 00 00 00 00', shopDelivery: 'Fast Delivery Available', currency: 'FCFA' };
+      return {
+        shopName: 'My Online Shop', shopPhone: '+225 07 00 00 00 00',
+        shopDelivery: 'Fast Delivery Available', currency: 'FCFA',
+        webhookUrl: '', webhookSecret: '', webhookFormat: 'multipart',
+        targetPlatforms: { tiktok: true, instagram: true, facebook: true },
+        publishHistory: []
+      };
     }
     const savedShop = loadSavedShop();
 
@@ -617,6 +790,12 @@
       shopName: savedShop.shopName || 'My Online Shop',
       shopPhone: savedShop.shopPhone || '+225 07 00 00 00 00',
       shopDelivery: savedShop.shopDelivery || 'Fast Delivery Available',
+      webhookUrl: savedShop.webhookUrl || '',
+      webhookSecret: savedShop.webhookSecret || '',
+      webhookFormat: savedShop.webhookFormat || 'multipart',
+      targetPlatforms: savedShop.targetPlatforms || { tiktok: true, instagram: true, facebook: true },
+      publishHistory: Array.isArray(savedShop.publishHistory) ? savedShop.publishHistory : [],
+      cachedVideo: null,
       single: {
         name: 'Pro 1200W Multi-Blender', hook: 'Upgrade Your Kitchen Today!', badge: 'FLASH SALE',
         price: 18500, oldPrice: 25000,
@@ -635,8 +814,17 @@
       isPlaying: true, progress: 0, lastTick: performance.now(), isRecording: false, pendingCatalogItemId: null
     };
 
+    function invalidateVideoCache() { state.cachedVideo = null; }
+
     function persistShop() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ shopName: state.shopName, shopPhone: state.shopPhone, shopDelivery: state.shopDelivery, currency: state.currency })); } catch (_) {}
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          shopName: state.shopName, shopPhone: state.shopPhone, shopDelivery: state.shopDelivery,
+          currency: state.currency, webhookUrl: state.webhookUrl, webhookSecret: state.webhookSecret,
+          webhookFormat: state.webhookFormat, targetPlatforms: state.targetPlatforms,
+          publishHistory: state.publishHistory.slice(0, 5)
+        }));
+      } catch (_) {}
     }
 
     function formatPrice(val) {
@@ -1344,81 +1532,375 @@
       return '';
     }
 
-    async function exportVideo() {
-      if (state.isRecording) return;
+    async function recordVideoBlob(statusLabel) {
+      if (state.cachedVideo) return state.cachedVideo;
+      if (state.isRecording) return null;
       const mimeType = pickSupportedMime();
-      if (!mimeType) { alert(state.lang === 'fr' ? 'Utilisez Chrome/Edge pour exporter la vidéo, ou cliquez sur Télécharger Image.' : 'Use Chrome/Edge to export video, or click Download Image.'); return; }
+      if (!mimeType) {
+        alert(state.lang === 'fr'
+          ? 'Utilisez Chrome ou Edge pour enregistrer la vidéo, ou cliquez sur Télécharger Image.'
+          : 'Use Chrome or Edge to record video, or click Download Image.');
+        return null;
+      }
       if (previewAudioEngine) toggleMusicPreview();
       state.isRecording = true;
-      const btn = document.getElementById('export-video-btn'), wrap = document.getElementById('export-progress-wrap'), bar = document.getElementById('export-bar'), pctEl = document.getElementById('export-percent'), statusEl = document.getElementById('export-status-text');
-      btn.disabled = true; wrap.classList.remove('hidden'); statusEl.textContent = I18N[state.lang].rendering;
+
+      const exportBtn = document.getElementById('export-video-btn');
+      const pubBtn = document.getElementById('autopub-btn');
+      const wrap = document.getElementById('export-progress-wrap');
+      const bar = document.getElementById('export-bar');
+      const pctEl = document.getElementById('export-percent');
+      const statusEl = document.getElementById('export-status-text');
+
+      exportBtn.disabled = true; pubBtn.disabled = true;
+      wrap.classList.remove('hidden');
+      statusEl.textContent = statusLabel || I18N[state.lang].rendering;
+      bar.style.width = '0%'; pctEl.textContent = '0%';
 
       const dims = getAspectDimensions(state.aspect === '9:16' ? 1280 : 720);
-      const off = document.createElement('canvas'); off.width = dims.w; off.height = dims.h; const offCtx = off.getContext('2d');
-      const totalDurMs = getTotalDuration() * 1000, vStream = off.captureStream(30), tracks = [...vStream.getVideoTracks()];
+      const off = document.createElement('canvas'); off.width = dims.w; off.height = dims.h;
+      const offCtx = off.getContext('2d');
+      const totalDurMs = getTotalDuration() * 1000;
+      const vStream = off.captureStream(30);
+      const tracks = [...vStream.getVideoTracks()];
       let beat = null;
-      try { if (state.music !== 'none') { beat = createBeatEngine(state.music, 'stream'); if (beat && beat.stream) tracks.push(...beat.stream.getAudioTracks()); } } catch (_) {}
+      try {
+        if (state.music !== 'none') {
+          beat = createBeatEngine(state.music, 'stream');
+          if (beat && beat.stream) tracks.push(...beat.stream.getAudioTracks());
+        }
+      } catch (_) {}
 
-      const chunks = []; let rec;
-      try { rec = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: 3200000 }); } catch (_) { rec = new MediaRecorder(vStream); }
+      const chunks = [];
+      let rec;
+      try { rec = new MediaRecorder(new MediaStream(tracks), { mimeType, videoBitsPerSecond: 3200000 }); }
+      catch (_) { rec = new MediaRecorder(vStream); }
       rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
       const done = new Promise(res => { rec.onstop = res; });
-      rec.start(250); const t0 = performance.now();
+
+      rec.start(250);
+      const t0 = performance.now();
       await new Promise((resolve) => {
         function step() {
           const prog = Math.min(1, (performance.now() - t0) / totalDurMs);
-          renderFrame(offCtx, dims.w, dims.h, prog); state.progress = prog; scrubber.value = Math.round(prog * 1000);
+          renderFrame(offCtx, dims.w, dims.h, prog);
+          state.progress = prog; scrubber.value = Math.round(prog * 1000);
           renderFrame(previewCtx, previewCanvas.width, previewCanvas.height, prog);
-          const pct = Math.round(prog * 100); bar.style.width = pct + '%'; pctEl.textContent = pct + '%';
+          const pct = Math.round(prog * 100);
+          bar.style.width = pct + '%'; pctEl.textContent = pct + '%';
           if (prog < 1) requestAnimationFrame(step); else resolve();
         }
         requestAnimationFrame(step);
       });
-      rec.stop(); await done; if (beat) beat.stop();
+
+      rec.stop(); await done;
+      if (beat) beat.stop();
 
       const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
-      const slug = (state.mode === 'catalog' ? 'arrivals' : (state.single.name || 'product')).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
-      const url = URL.createObjectURL(new Blob(chunks, { type: mimeType.split(';')[0] }));
-      const a = document.createElement('a'); a.href = url; a.download = `promo-${state.videoModel}-${slug}.${ext}`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      statusEl.textContent = I18N[state.lang].renderDone; state.isRecording = false; btn.disabled = false;
-      setTimeout(() => wrap.classList.add('hidden'), 3000);
+      const cleanMime = mimeType.split(';')[0];
+      const slug = (state.mode === 'catalog' ? 'arrivals' : (state.single.name || 'product')).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24) || 'product';
+      const filename = `promo-${state.videoModel}-${slug}.${ext}`;
+      const blob = new Blob(chunks, { type: cleanMime });
+
+      state.cachedVideo = { blob, filename, mimeType: cleanMime };
+      state.isRecording = false;
+      exportBtn.disabled = false; pubBtn.disabled = false;
+      setTimeout(() => wrap.classList.add('hidden'), 2200);
+      return state.cachedVideo;
     }
 
-    function exportPoster() {
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    async function exportVideo() {
+      const rec = await recordVideoBlob(I18N[state.lang].rendering);
+      if (!rec) return;
+      triggerBlobDownload(rec.blob, rec.filename);
+      const statusEl = document.getElementById('export-status-text');
+      if (statusEl) statusEl.textContent = I18N[state.lang].renderDone;
+    }
+
+    function renderPosterCanvas() {
       const dims = getAspectDimensions(state.aspect === '9:16' ? 1920 : 1080);
       const c = document.createElement('canvas'); c.width = dims.w; c.height = dims.h;
       renderFrame(c.getContext('2d'), dims.w, dims.h, state.mode === 'single' ? 0.65 : state.progress);
-      const slug = (state.mode === 'catalog' ? 'catalog' : (state.single.name || 'product')).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
-      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `poster-${state.videoModel}-${slug}.png`; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      return c;
     }
 
-    function generateCaption() {
+    function exportPoster() {
+      const c = renderPosterCanvas();
+      const slug = (state.mode === 'catalog' ? 'catalog' : (state.single.name || 'product')).toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24) || 'product';
+      const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = `poster-${state.videoModel}-${slug}.png`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+
+    function getCaptionForPlatform(platform) {
       const fr = state.lang === 'fr', phone = state.shopPhone || '+225 07 00 00 00 00';
       const tags = {
         tiktok: fr ? '#tiktokshop #promo #bonplan #arrivage' : '#tiktokmademebuyit #onlineshop #promo #deals',
         instagram: fr ? '#reels #shopping #nouvelarrivage #venteenligne' : '#reels #instashop #newarrivals #flashsale',
-        facebook: fr ? '#vente #boutiqueenligne #livraisonrapide' : '#forsale #onlineshop #fastdelivery'
-      }[state.captionPlatform];
-      let text = '';
+        facebook: fr ? '#vente #boutiqueenligne #livraisonrapide' : '#forsale #onlineshop #fastdelivery',
+        whatsapp: ''
+      }[platform] || '';
       if (state.mode === 'single') {
         const p = state.single, disc = calcDiscount(p.price, p.oldPrice), feats = (p.features || []).filter(f => f.trim()).map(f => `✅ ${f}`).join('\n');
-        text = fr
-          ? `🔥 ${p.name} !\n${feats}\n💰 Prix : ${formatPrice(p.price)}${disc > 0 ? ` (-${disc}%)` : ''}\n🚚 ${state.shopDelivery}\n📲 Commandez sur WhatsApp : ${phone}\n\n${tags}`
-          : `🔥 ${p.name}!\n${feats}\n💰 Price: ${formatPrice(p.price)}${disc > 0 ? ` (-${disc}% OFF)` : ''}\n🚚 ${state.shopDelivery}\n📲 Order on WhatsApp: ${phone}\n\n${tags}`;
-      } else {
-        const list = state.catalog.items.map((it, i) => `#${i + 1} ${it.name} — ${formatPrice(it.price)}`).join('\n');
-        text = fr
-          ? `📦 ${state.catalog.headline}\n\n${list}\n\n👇 Commentez le numéro ou écrivez-nous sur WhatsApp : ${phone}\n\n${tags}`
-          : `📦 ${state.catalog.headline}\n\n${list}\n\n👇 Comment the item # or message us on WhatsApp: ${phone}\n\n${tags}`;
+        return fr
+          ? `🔥 ${p.name} !\n${feats}\n💰 Prix : ${formatPrice(p.price)}${disc > 0 ? ` (-${disc}%)` : ''}\n🚚 ${state.shopDelivery}\n📲 Commandez sur WhatsApp : ${phone}${tags ? '\n\n' + tags : ''}`
+          : `🔥 ${p.name}!\n${feats}\n💰 Price: ${formatPrice(p.price)}${disc > 0 ? ` (-${disc}% OFF)` : ''}\n🚚 ${state.shopDelivery}\n📲 Order on WhatsApp: ${phone}${tags ? '\n\n' + tags : ''}`;
       }
-      document.getElementById('caption-output').value = text;
+      const list = state.catalog.items.map((it, i) => `#${i + 1} ${it.name} — ${formatPrice(it.price)}`).join('\n');
+      return fr
+        ? `📦 ${state.catalog.headline}\n\n${list}\n\n👇 Commentez le numéro ou écrivez-nous sur WhatsApp : ${phone}${tags ? '\n\n' + tags : ''}`
+        : `📦 ${state.catalog.headline}\n\n${list}\n\n👇 Comment the item # or message us on WhatsApp: ${phone}${tags ? '\n\n' + tags : ''}`;
+    }
+
+    function generateCaption() {
+      invalidateVideoCache();
+      document.getElementById('caption-output').value = getCaptionForPlatform(state.captionPlatform);
+    }
+
+    async function copyTextSilent(text) {
+      try { await navigator.clipboard.writeText(text); return true; }
+      catch (_) {
+        const ta = document.getElementById('caption-output');
+        const prev = ta.value; ta.value = text; ta.select();
+        let ok = false; try { ok = document.execCommand('copy'); } catch (__) {}
+        ta.value = prev; return ok;
+      }
     }
 
     async function copyCaption() {
       const ta = document.getElementById('caption-output'), btn = document.getElementById('copy-caption-btn');
-      try { await navigator.clipboard.writeText(ta.value); } catch (_) { ta.select(); document.execCommand('copy'); }
+      await copyTextSilent(ta.value);
       btn.textContent = I18N[state.lang].copied; setTimeout(() => { btn.textContent = I18N[state.lang].copyCaption; }, 2000);
+    }
+
+    // =========================================================================
+    // SOCIAL AUTO-PUBLISH (WEBHOOK + 1-CLICK QUICK PUBLISH)
+    // =========================================================================
+    function showPublishNotice(msg, kind = '') {
+      const el = document.getElementById('publish-notice');
+      el.className = 'pub-notice' + (kind ? ' ' + kind : '');
+      el.innerHTML = msg;
+      el.classList.remove('hidden');
+    }
+
+    function updateWebhookBadge() {
+      const pill = document.getElementById('webhook-status-pill');
+      const ok = /^https?:\/\/.+/.test((state.webhookUrl || '').trim());
+      pill.textContent = ok ? I18N[state.lang].connected : I18N[state.lang].notConnected;
+      pill.classList.toggle('connected', ok);
+    }
+
+    function renderTargetPlatforms() {
+      ['tiktok', 'instagram', 'facebook'].forEach((p) => {
+        const btn = document.getElementById(`plat-${p}`);
+        const on = !!state.targetPlatforms[p];
+        btn.classList.toggle('active', on);
+        const label = p === 'tiktok' ? 'TikTok' : (p === 'instagram' ? 'Instagram' : 'Facebook');
+        btn.textContent = (on ? '✓ ' : '+ ') + label;
+      });
+    }
+
+    function toggleTargetPlatform(p) {
+      state.targetPlatforms[p] = !state.targetPlatforms[p];
+      if (!Object.values(state.targetPlatforms).some(Boolean)) state.targetPlatforms[p] = true;
+      persistShop();
+      renderTargetPlatforms();
+    }
+
+    function toggleWebhookSetup(forceOpen) {
+      const panel = document.getElementById('webhook-panel');
+      const open = forceOpen === true ? true : panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !open);
+      document.getElementById('webhook-chevron').textContent = open ? '▴' : '▾';
+    }
+
+    function addPublishLog(entry) {
+      state.publishHistory.unshift(entry);
+      state.publishHistory = state.publishHistory.slice(0, 5);
+      persistShop();
+      renderPublishHistory();
+    }
+
+    function renderPublishHistory() {
+      const wrap = document.getElementById('publish-history-wrap');
+      const list = document.getElementById('publish-history-list');
+      if (!state.publishHistory.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      list.innerHTML = '';
+      state.publishHistory.forEach((h) => {
+        const row = document.createElement('div');
+        row.className = 'hist-item';
+        row.innerHTML = `<span><strong>${h.title}</strong> • ${h.platforms}</span><span class="muted">${h.time}</span>`;
+        list.appendChild(row);
+      });
+    }
+
+    async function testWebhookConnection() {
+      const url = (state.webhookUrl || '').trim();
+      if (!/^https?:\/\/.+/.test(url)) {
+        showPublishNotice(state.lang === 'fr' ? 'Entrez d’abord une URL Webhook valide (ex: https://hook.make.com/...).' : 'Please paste a valid Webhook URL first (e.g. https://hook.make.com/...).', 'err');
+        return;
+      }
+      showPublishNotice(state.lang === 'fr' ? 'Envoi d’un test vers votre Webhook...' : 'Sending test ping to your webhook...');
+      try {
+        const headers = { 'Content-Type': 'application/json' };
+        if (state.webhookSecret) headers['X-PromoReel-Secret'] = state.webhookSecret;
+        const res = await fetch(url, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            event: 'test_connection',
+            shop_name: state.shopName,
+            whatsapp: state.shopPhone,
+            platforms: Object.keys(state.targetPlatforms).filter(k => state.targetPlatforms[k]),
+            timestamp: new Date().toISOString()
+          })
+        });
+        if (res.ok) {
+          showPublishNotice(state.lang === 'fr' ? '✓ Connexion réussie ! Votre Webhook est prêt pour la publication automatique.' : '✓ Connection successful! Your webhook is ready for Auto-Publish.', 'ok');
+        } else {
+          showPublishNotice((state.lang === 'fr' ? 'Erreur Webhook HTTP ' : 'Webhook returned HTTP ') + res.status, 'err');
+        }
+      } catch (err) {
+        showPublishNotice(state.lang === 'fr'
+          ? 'Impossible de joindre le Webhook (vérifiez l’URL ou CORS). Make.com accepte les requêtes directement.'
+          : 'Could not reach webhook URL (check URL or CORS). Make.com custom webhooks work directly from the browser.', 'err');
+      }
+    }
+
+    async function autoPublishToWebhook() {
+      const url = (state.webhookUrl || '').trim();
+      const platforms = Object.keys(state.targetPlatforms).filter(k => state.targetPlatforms[k]);
+      if (!/^https?:\/\/.+/.test(url)) {
+        toggleWebhookSetup(true);
+        showPublishNotice(state.lang === 'fr'
+          ? 'Connectez votre URL Webhook <strong>Make.com / Zapier</strong> ci-dessous (3 min) pour publier automatiquement — ou utilisez <strong>Publication Rapide en 1 Clic</strong> !'
+          : 'Paste your <strong>Make.com / Zapier</strong> Webhook URL below (3-min setup) to auto-publish — or use the <strong>1-Click Quick Publish</strong> buttons right now!', '');
+        document.getElementById('webhook-url').focus();
+        return;
+      }
+
+      const rec = await recordVideoBlob(I18N[state.lang].autopubSending);
+      if (!rec) return;
+
+      const pubBtn = document.getElementById('autopub-btn');
+      pubBtn.disabled = true;
+      showPublishNotice(state.lang === 'fr' ? 'Envoi de la vidéo vers vos réseaux...' : 'Uploading video to your automation webhook...');
+
+      const posterCanvas = renderPosterCanvas();
+      const title = state.mode === 'catalog' ? state.catalog.headline : state.single.name;
+      const meta = {
+        event: 'publish_product_video',
+        mode: state.mode,
+        video_model: state.videoModel,
+        aspect: state.aspect,
+        platforms,
+        product_name: title,
+        price: state.mode === 'single' ? formatPrice(state.single.price) : '',
+        currency: state.currency,
+        shop_name: state.shopName,
+        whatsapp: state.shopPhone,
+        caption_tiktok: getCaptionForPlatform('tiktok'),
+        caption_instagram: getCaptionForPlatform('instagram'),
+        caption_facebook: getCaptionForPlatform('facebook'),
+        timestamp: new Date().toISOString()
+      };
+
+      try {
+        const headers = {};
+        if (state.webhookSecret) headers['X-PromoReel-Secret'] = state.webhookSecret;
+        let body;
+        if (state.webhookFormat === 'multipart') {
+          const posterBlob = await new Promise(res => posterCanvas.toBlob(res, 'image/png'));
+          const fd = new FormData();
+          fd.append('video', rec.blob, rec.filename);
+          if (posterBlob) fd.append('poster', posterBlob, 'poster.png');
+          Object.entries(meta).forEach(([k, v]) => fd.append(k, Array.isArray(v) ? v.join(',') : String(v)));
+          fd.append('platforms_json', JSON.stringify(platforms));
+          body = fd;
+        } else {
+          headers['Content-Type'] = 'application/json';
+          body = JSON.stringify({ ...meta, video_filename: rec.filename, poster_data_url: posterCanvas.toDataURL('image/png') });
+        }
+
+        const res = await fetch(url, { method: 'POST', headers, body });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const platLabel = platforms.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(', ');
+        const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        addPublishLog({ title: title.slice(0, 22), platforms: platLabel, time: nowStr });
+        showPublishNotice(
+          state.lang === 'fr'
+            ? `✓ Envoyé pour publication automatique sur <strong>${platLabel}</strong> !`
+            : `✓ Sent to Auto-Publish on <strong>${platLabel}</strong>!`,
+          'ok'
+        );
+      } catch (err) {
+        showPublishNotice(
+          (state.lang === 'fr' ? 'Échec de l’envoi Webhook : ' : 'Webhook send failed: ') + (err.message || err),
+          'err'
+        );
+      } finally {
+        pubBtn.disabled = false;
+      }
+    }
+
+    async function quickPublish(target) {
+      if (target === 'whatsapp') {
+        const text = getCaptionForPlatform('whatsapp');
+        await copyTextSilent(text);
+        exportPoster();
+        window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        showPublishNotice(state.lang === 'fr'
+          ? '✓ Image téléchargée + texte prêt dans WhatsApp !'
+          : '✓ Poster downloaded + text loaded into WhatsApp!', 'ok');
+        return;
+      }
+
+      const rec = await recordVideoBlob(I18N[state.lang].rendering);
+      if (!rec) return;
+      triggerBlobDownload(rec.blob, rec.filename);
+
+      const capPlatform = target === 'tiktok' ? 'tiktok' : 'instagram';
+      await copyTextSilent(getCaptionForPlatform(capPlatform));
+
+      const destUrl = target === 'tiktok'
+        ? 'https://www.tiktok.com/tiktokstudio/upload'
+        : 'https://business.facebook.com/latest/reels_composer';
+      window.open(destUrl, '_blank', 'noopener');
+
+      const label = target === 'tiktok' ? 'TikTok Studio' : 'Meta Business Suite (FB + IG)';
+      const title = state.mode === 'catalog' ? state.catalog.headline : state.single.name;
+      addPublishLog({ title: title.slice(0, 22), platforms: label, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      showPublishNotice(
+        state.lang === 'fr'
+          ? `✓ Vidéo téléchargée & texte copié ! Sélectionnez <code>${rec.filename}</code> dans <strong>${label}</strong> et collez le texte (Ctrl+V).`
+          : `✓ Video downloaded & caption copied! Drop <code>${rec.filename}</code> into <strong>${label}</strong> and press Ctrl+V to paste your caption.`,
+        'ok'
+      );
+    }
+
+    async function nativeShareVideo() {
+      const rec = await recordVideoBlob(I18N[state.lang].rendering);
+      if (!rec) return;
+      const file = new File([rec.blob], rec.filename, { type: rec.mimeType });
+      const text = getCaptionForPlatform(state.captionPlatform);
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file], title: state.single.name || 'PromoReel', text });
+          showPublishNotice(state.lang === 'fr' ? '✓ Partagé !' : '✓ Shared!', 'ok');
+          return;
+        }
+      } catch (_) {}
+      triggerBlobDownload(rec.blob, rec.filename);
+      await copyTextSilent(text);
     }
 
     function renderVideoModels() {
@@ -1438,6 +1920,7 @@
           state.videoModel = m.id;
           state.theme = m.defaultTheme;
           state.progress = 0;
+          invalidateVideoCache();
           renderVideoModels();
           renderThemeSwatches();
         };
@@ -1452,6 +1935,7 @@
       state.videoModel = pick.id;
       state.theme = themeKeys[Math.floor(Math.random() * themeKeys.length)];
       state.progress = 0;
+      invalidateVideoCache();
       renderVideoModels();
       renderThemeSwatches();
     }
@@ -1462,7 +1946,7 @@
         const btn = document.createElement('button'); btn.type = 'button';
         btn.className = 'pill-btn' + (state.theme === t.id ? ' active' : '');
         btn.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${t.swatch[0]} 50%,${t.swatch[1]} 50%)"></span><span>${state.lang === 'fr' ? t.nameFr : t.nameEn}</span>`;
-        btn.onclick = () => { state.theme = t.id; renderThemeSwatches(); };
+        btn.onclick = () => { state.theme = t.id; invalidateVideoCache(); renderThemeSwatches(); };
         grid.appendChild(btn);
       });
     }
@@ -1474,7 +1958,7 @@
         d.innerHTML = `<img src="${img.src}" alt="Photo ${idx + 1}" />`;
         if (state.single.photos.length > 1) {
           const del = document.createElement('button'); del.type = 'button'; del.className = 'thumb-del'; del.textContent = '×';
-          del.onclick = () => { state.single.photos.splice(idx, 1); renderSingleThumbs(); };
+          del.onclick = () => { state.single.photos.splice(idx, 1); invalidateVideoCache(); renderSingleThumbs(); };
           d.appendChild(del);
         }
         wrap.appendChild(d);
@@ -1540,17 +2024,42 @@
       document.getElementById('lang-en-btn').classList.toggle('active', lang === 'en');
       document.getElementById('lang-fr-btn').classList.toggle('active', lang === 'fr');
       const t = I18N[lang];
-      const map = { 'header-subtitle': t.subtitle, 'mode-single-btn': t.modeSingle, 'mode-catalog-btn': t.modeCatalog, 'lbl-models-title': t.modelsTitle, 'lbl-surprise': t.surprise, 'lbl-step1': t.step1, 'lbl-step1-sub': t.step1Sub, 'lbl-upload-main': t.uploadMain, 'lbl-upload-hint': t.uploadHint, 'lbl-try-example': t.tryExample, 'lbl-step2': t.step2, 'lbl-prod-name': t.prodName, 'lbl-prod-price': t.prodPrice, 'lbl-shop-phone': t.shopPhone, 'lbl-shop-phone-cat': t.shopPhone, 'lbl-theme': t.theme, 'lbl-catalog-title': t.catalogTitle, 'lbl-catalog-sub': t.catalogSub, 'add-catalog-item-btn': t.addProduct, 'lbl-catalog-headline': t.catalogHeadline, 'lbl-more-options': t.moreOptions, 'lbl-shop-name': t.shopName, 'lbl-shop-delivery': t.shopDelivery, 'lbl-prod-old-price': t.prodOldPrice, 'lbl-prod-badge': t.prodBadge, 'lbl-prod-hook': t.prodHook, 'lbl-prod-features': t.prodFeatures, 'lbl-aspect': t.aspect, 'lbl-duration': t.duration, 'lbl-music': t.music, 'lbl-step3': t.step3, 'lbl-export-video': t.exportVideo, 'lbl-export-poster': t.exportPoster, 'lbl-captions-title': t.captionsTitle, 'copy-caption-btn': t.copyCaption };
+      const map = {
+        'header-subtitle': t.subtitle, 'mode-single-btn': t.modeSingle, 'mode-catalog-btn': t.modeCatalog,
+        'lbl-models-title': t.modelsTitle, 'lbl-surprise': t.surprise, 'lbl-step1': t.step1, 'lbl-step1-sub': t.step1Sub,
+        'lbl-upload-main': t.uploadMain, 'lbl-upload-hint': t.uploadHint, 'lbl-try-example': t.tryExample,
+        'lbl-step2': t.step2, 'lbl-prod-name': t.prodName, 'lbl-prod-price': t.prodPrice, 'lbl-shop-phone': t.shopPhone,
+        'lbl-shop-phone-cat': t.shopPhone, 'lbl-theme': t.theme, 'lbl-catalog-title': t.catalogTitle,
+        'lbl-catalog-sub': t.catalogSub, 'add-catalog-item-btn': t.addProduct, 'lbl-catalog-headline': t.catalogHeadline,
+        'lbl-more-options': t.moreOptions, 'lbl-shop-name': t.shopName, 'lbl-shop-delivery': t.shopDelivery,
+        'lbl-prod-old-price': t.prodOldPrice, 'lbl-prod-badge': t.prodBadge, 'lbl-prod-hook': t.prodHook,
+        'lbl-prod-features': t.prodFeatures, 'lbl-aspect': t.aspect, 'lbl-duration': t.duration, 'lbl-music': t.music,
+        'lbl-step3': t.step3, 'lbl-export-video': t.exportVideo, 'lbl-export-poster': t.exportPoster,
+        'lbl-autopub-title': t.autopubTitle, 'lbl-autopub-btn': t.autopubBtn, 'lbl-quickpub-title': t.quickpubTitle,
+        'lbl-qpub-tt': t.qpubTt, 'lbl-qpub-meta': t.qpubMeta, 'lbl-qpub-wa': t.qpubWa,
+        'lbl-native-share': t.nativeShare, 'lbl-webhook-setup': t.webhookSetup, 'lbl-webhook-url': t.webhookUrl,
+        'lbl-webhook-format': t.webhookFormat, 'lbl-webhook-secret': t.webhookSecret, 'lbl-test-webhook': t.testWebhook,
+        'lbl-guide-title': t.guideTitle, 'lbl-pub-history': t.pubHistory,
+        'lbl-captions-title': t.captionsTitle, 'copy-caption-btn': t.copyCaption
+      };
       Object.entries(map).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.textContent = val; });
       document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.textContent = t[k]; });
       document.getElementById('play-label').textContent = state.isPlaying ? t.pause : t.play;
-      renderVideoModels(); renderThemeSwatches(); renderCatalogItems(); generateCaption();
+
+      const guide = document.getElementById('webhook-guide-list');
+      if (guide) {
+        guide.innerHTML = lang === 'fr'
+          ? '<li>Sur <strong>Make.com</strong> (gratuit), créez un Scénario → ajoutez <strong>Webhooks → Custom webhook</strong> → copiez l’URL ci-dessus.</li><li>Connectez vos modules <strong>Facebook Pages</strong>, <strong>Instagram for Business</strong> et <strong>TikTok</strong>.</li><li>Reliez <code>video</code> + <code>caption_facebook</code> / <code>caption_instagram</code> / <code>caption_tiktok</code>, activez le Scénario, puis cliquez sur <strong>Publier Automatiquement</strong> ici !</li>'
+          : '<li>On <strong>Make.com</strong> (free), create a Scenario → add <strong>Webhooks → Custom webhook</strong> → copy its URL and paste it above.</li><li>Add <strong>Facebook Pages</strong> (Upload Video), <strong>Instagram for Business</strong> (Create Reel), and <strong>TikTok</strong> (Upload Video) modules.</li><li>Map <code>video</code> + <code>caption_facebook</code> / <code>caption_instagram</code> / <code>caption_tiktok</code>, turn the Scenario <strong>ON</strong>, and click <strong>Auto-Publish</strong> here anytime!</li>';
+      }
+
+      updateWebhookBadge(); renderVideoModels(); renderThemeSwatches(); renderCatalogItems(); generateCaption();
     }
 
     function setCaptionPlatform(platform) {
       state.captionPlatform = platform;
       ['tiktok', 'instagram', 'facebook'].forEach(p => document.getElementById(`cap-tab-${p}`).classList.toggle('active', p === platform));
-      generateCaption();
+      document.getElementById('caption-output').value = getCaptionForPlatform(state.captionPlatform);
     }
 
     function togglePlay() {
@@ -1572,6 +2081,9 @@
       document.getElementById('shop-phone').value = state.shopPhone;
       document.getElementById('shop-phone-cat').value = state.shopPhone;
       document.getElementById('shop-delivery').value = state.shopDelivery;
+      document.getElementById('webhook-url').value = state.webhookUrl;
+      document.getElementById('webhook-secret').value = state.webhookSecret;
+      document.getElementById('webhook-format').value = state.webhookFormat;
     }
 
     function handleSingleFiles(fileList) {
@@ -1579,7 +2091,7 @@
       const loaded = []; let done = 0;
       files.forEach((file) => {
         const r = new FileReader();
-        r.onload = (ev) => { const img = new Image(); img.onload = () => { loaded.push(img); done++; if (done === files.length) { state.single.photos = loaded; state.progress = 0; renderSingleThumbs(); } }; img.src = ev.target.result; };
+        r.onload = (ev) => { const img = new Image(); img.onload = () => { loaded.push(img); done++; if (done === files.length) { state.single.photos = loaded; state.progress = 0; invalidateVideoCache(); renderSingleThumbs(); } }; img.src = ev.target.result; };
         r.readAsDataURL(file);
       });
     }
@@ -1596,7 +2108,7 @@
       catFi.onchange = (e) => {
         const f = e.target.files && e.target.files[0]; if (!f || !state.pendingCatalogItemId) return;
         const r = new FileReader();
-        r.onload = (ev) => { const img = new Image(); img.onload = () => { const target = state.catalog.items.find(x => x.id === state.pendingCatalogItemId); if (target) { target.img = img; renderCatalogItems(); } }; img.src = ev.target.result; };
+        r.onload = (ev) => { const img = new Image(); img.onload = () => { const target = state.catalog.items.find(x => x.id === state.pendingCatalogItemId); if (target) { target.img = img; invalidateVideoCache(); renderCatalogItems(); } }; img.src = ev.target.result; };
         r.readAsDataURL(f); catFi.value = '';
       };
 
@@ -1608,9 +2120,9 @@
       document.getElementById('prod-hook').oninput = (e) => { state.single.hook = e.target.value; generateCaption(); };
       document.getElementById('prod-features').oninput = (e) => { state.single.features = e.target.value.split('\n').slice(0, 3); generateCaption(); };
       document.getElementById('catalog-headline').oninput = (e) => { state.catalog.headline = e.target.value; generateCaption(); };
-      document.getElementById('aspect-select').onchange = (e) => { state.aspect = e.target.value; syncCanvasAspect(); };
-      document.getElementById('duration-select').onchange = (e) => { state.duration = Number(e.target.value); syncCanvasAspect(); };
-      document.getElementById('music-select').onchange = (e) => { state.music = e.target.value; if (previewAudioEngine) { toggleMusicPreview(); if (state.music !== 'none') toggleMusicPreview(); } };
+      document.getElementById('aspect-select').onchange = (e) => { state.aspect = e.target.value; invalidateVideoCache(); syncCanvasAspect(); };
+      document.getElementById('duration-select').onchange = (e) => { state.duration = Number(e.target.value); invalidateVideoCache(); syncCanvasAspect(); };
+      document.getElementById('music-select').onchange = (e) => { state.music = e.target.value; invalidateVideoCache(); if (previewAudioEngine) { toggleMusicPreview(); if (state.music !== 'none') toggleMusicPreview(); } };
 
       const syncPhone = (val) => { state.shopPhone = val; document.getElementById('shop-phone').value = val; document.getElementById('shop-phone-cat').value = val; persistShop(); generateCaption(); };
       document.getElementById('shop-phone').oninput = (e) => syncPhone(e.target.value);
@@ -1618,10 +2130,18 @@
       document.getElementById('shop-name').oninput = (e) => { state.shopName = e.target.value; persistShop(); generateCaption(); };
       document.getElementById('shop-delivery').oninput = (e) => { state.shopDelivery = e.target.value; persistShop(); generateCaption(); };
 
+      document.getElementById('webhook-url').oninput = (e) => { state.webhookUrl = e.target.value.trim(); persistShop(); updateWebhookBadge(); };
+      document.getElementById('webhook-secret').oninput = (e) => { state.webhookSecret = e.target.value; persistShop(); };
+      document.getElementById('webhook-format').onchange = (e) => { state.webhookFormat = e.target.value; persistShop(); };
+
       scrubber.oninput = (e) => { state.isPlaying = false; state.progress = Number(e.target.value) / 1000; document.getElementById('play-icon').textContent = '▶'; document.getElementById('play-label').textContent = I18N[state.lang].play; };
+
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+        document.getElementById('native-share-btn').classList.remove('hidden');
+      }
     }
 
-    syncInputsFromState(); bindEvents(); setMode('single'); setLang('en'); setCaptionPlatform('tiktok'); renderSingleThumbs(); syncCanvasAspect(); requestAnimationFrame(loop);
+    syncInputsFromState(); bindEvents(); renderTargetPlatforms(); renderPublishHistory(); setMode('single'); setLang('en'); setCaptionPlatform('tiktok'); renderSingleThumbs(); syncCanvasAspect(); requestAnimationFrame(loop);
   </script>
 </body>
 </html>
